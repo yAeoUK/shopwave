@@ -1,0 +1,87 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useCart } from '@/contexts/cart-context';
+import type { Product } from '@/lib/types';
+import { ShoppingCart } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface ProductCardProps {
+  product: Product;
+  variant?: 'default' | 'compact';
+}
+
+export function ProductCard({ product, variant = 'default' }: ProductCardProps) {
+  const { addToCart } = useCart();
+
+  const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart(product.id);
+  };
+  
+  if (variant === 'compact') {
+    return (
+      <Link href={`/products/${product.id}`} className="block group">
+        <div className="flex items-start gap-4 p-2 rounded-lg hover:bg-card transition-colors">
+          <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              fill
+              sizes="80px"
+              data-ai-hint={product.imageHint}
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-medium text-sm">{product.name}</h3>
+            <p className="text-sm text-muted-foreground">${product.price.toFixed(2)}</p>
+             <Button
+                variant="outline"
+                size="sm"
+                className="mt-2 h-8"
+                onClick={handleAddToCart}
+            >
+                <ShoppingCart className="mr-2 h-4 w-4" /> Add
+            </Button>
+          </div>
+        </div>
+      </Link>
+    )
+  }
+
+  return (
+    <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
+      <CardHeader className="p-0">
+        <Link href={`/products/${product.id}`} className="block">
+          <div className="relative aspect-video overflow-hidden">
+            <Image
+              src={product.imageUrl}
+              alt={product.name}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              data-ai-hint={product.imageHint}
+              className="object-cover transition-transform duration-300 hover:scale-105"
+            />
+          </div>
+        </Link>
+      </CardHeader>
+      <CardContent className="flex-1 p-4">
+        <CardTitle className="text-lg">
+            <Link href={`/products/${product.id}`} className="hover:text-primary transition-colors">{product.name}</Link>
+        </CardTitle>
+        <CardDescription className="mt-2 line-clamp-2 text-sm">{product.description}</CardDescription>
+      </CardContent>
+      <CardFooter className="flex items-center justify-between p-4 pt-0">
+        <p className="text-lg font-semibold">${product.price.toFixed(2)}</p>
+        <Button onClick={handleAddToCart}>
+          <ShoppingCart className="mr-2 h-4 w-4" /> Add to Cart
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
