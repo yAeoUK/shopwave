@@ -1,4 +1,4 @@
-import { Waveform } from 'lucide-react';
+import { Waves } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -12,7 +12,7 @@ export function Logo({ className }: { className?: string }) {
       )}
     >
       <div className="bg-primary text-primary-foreground p-1.5 rounded-md">
-        <Waveform size={20} />
+        <Waves size={20} />
       </div>
       <span className="text-foreground">ShopWave</span>
     </Link>
