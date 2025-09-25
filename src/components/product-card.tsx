@@ -25,7 +25,7 @@ export function ProductCard({ product, variant = 'default' }: ProductCardProps) 
   
   if (variant === 'compact') {
     return (
-      <Link href={`/menu/${product.id}`} className="block group">
+      <Link href={`/shopwave/${product.id}`} className="block group">
         <div className="flex items-start gap-4 p-2 rounded-lg hover:bg-card transition-colors">
           <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
             <Image
@@ -57,7 +57,7 @@ export function ProductCard({ product, variant = 'default' }: ProductCardProps) 
   return (
     <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
       <CardHeader className="p-0">
-        <Link href={`/menu/${product.id}`} className="block">
+        <Link href={`/shopwave/${product.id}`} className="block">
           <div className="relative aspect-video overflow-hidden">
             <Image
               src={product.imageUrl}
@@ -72,7 +72,7 @@ export function ProductCard({ product, variant = 'default' }: ProductCardProps) 
       </CardHeader>
       <CardContent className="flex-1 p-4">
         <CardTitle className="text-lg">
-            <Link href={`/menu/${product.id}`} className="hover:text-primary transition-colors">{product.name}</Link>
+            <Link href={`/shopwave/${product.id}`} className="hover:text-primary transition-colors">{product.name}</Link>
         </CardTitle>
         <CardDescription className="mt-2 line-clamp-2 text-sm">{product.description}</CardDescription>
       </CardContent>
