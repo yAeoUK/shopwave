@@ -5,23 +5,32 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
   SheetFooter,
+  SheetTrigger,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { ShoppingCart, X } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import { useCart } from '@/contexts/cart-context';
 import { CartItemComponent } from './cart-item';
 import { ScrollArea } from './ui/scroll-area';
 import { ProductRecommendations } from './product-recommendations';
 import { useState } from 'react';
+import { ClientOnly } from './client-only';
 
 export function CartDrawer() {
-  const { cartItems, cartCount, cartTotal, clearCart } = useCart();
+  const { cartItems, cartCount, cartTotal } = useCart();
   const [open, setOpen] = useState(false);
 
   return (
+    <ClientOnly
+        fallback={
+            <Button variant="outline" size="icon" className="relative">
+                <ShoppingCart className="h-5 w-5" />
+                <span className="sr-only">Open shopping cart</span>
+            </Button>
+        }
+    >
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="outline" size="icon" className="relative">
@@ -78,5 +87,6 @@ export function CartDrawer() {
         )}
       </SheetContent>
     </Sheet>
+    </ClientOnly>
   );
 }
