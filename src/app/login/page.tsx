@@ -19,7 +19,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { Logo } from '@/components/logo';
 
 const formSchema = z.object({
-  email: z.string().email({ message: 'Please enter a valid email.' }),
+  credential: z.string().min(1, { message: 'Please enter your email or phone number.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
@@ -29,13 +29,13 @@ export default function LoginPage() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: 'user@shopwave.com',
+      credential: 'user@shopwave.com',
       password: 'password',
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    login(values.email);
+    login(values.credential);
   }
 
   return (
@@ -53,12 +53,12 @@ export default function LoginPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="email"
+                name="credential"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>Email or Phone Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="you@example.com" {...field} />
+                      <Input placeholder="you@example.com or 123-456-7890" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
