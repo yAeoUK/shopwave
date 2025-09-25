@@ -1,10 +1,15 @@
+'use client';
+
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ShoppingCart, Info, RefreshCw } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Info, RefreshCw, ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { RequestDemoDialog } from '@/components/request-demo-dialog';
+import { useState } from 'react';
 
 export default function LandingPage() {
+  const [isDemoDialogOpen, setIsDemoDialogOpen] = useState(false);
   return (
     <div className="flex flex-col min-h-[100dvh]">
       <main className="flex-1">
@@ -20,11 +25,11 @@ export default function LandingPage() {
                   ShopWave provides small businesses with a powerful, easy-to-use platform to create a beautiful online presence and start selling in minutes.
                 </p>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="#">Request a Demo</Link>
+                  <Button size="lg" onClick={() => setIsDemoDialogOpen(true)}>
+                    Request a Demo
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                    <Link href="/products/1">View Live Demo</Link>
+                    <Link href="/products">View Live Demo</Link>
                   </Button>
                 </div>
               </div>
@@ -128,13 +133,14 @@ export default function LandingPage() {
                     <p className="max-w-2xl text-muted-foreground md:text-xl">
                         Let us show you how ShopWave can transform your online presence. Get in touch for a personalized demo.
                     </p>
-                    <Button asChild size="lg" className="mt-4">
-                        <Link href="#">Request a Demo Today</Link>
+                    <Button size="lg" className="mt-4" onClick={() => setIsDemoDialogOpen(true)}>
+                        Request a Demo Today
                     </Button>
                 </div>
             </div>
         </section>
       </main>
+      <RequestDemoDialog open={isDemoDialogOpen} onOpenChange={setIsDemoDialogOpen} />
     </div>
   );
 }

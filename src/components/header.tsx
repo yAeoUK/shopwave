@@ -5,9 +5,13 @@ import { AuthButtons } from './auth/auth-buttons';
 import { UserNav } from './auth/user-nav';
 import { CartDrawer } from './cart-drawer';
 import { Logo } from './logo';
+import { usePathname } from 'next/navigation';
 
 export function Header() {
   const { isAuthenticated } = useAuth();
+  const pathname = usePathname();
+
+  const isSaaSPage = pathname === '/';
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
@@ -15,8 +19,12 @@ export function Header() {
         <Logo />
         <div className="flex flex-1 items-center justify-end space-x-4">
           <nav className="flex items-center space-x-2">
-            <CartDrawer />
-            {isAuthenticated ? <UserNav /> : <AuthButtons />}
+            {!isSaaSPage && (
+              <>
+                <CartDrawer />
+                {isAuthenticated ? <UserNav /> : <AuthButtons />}
+              </>
+            )}
           </nav>
         </div>
       </div>
