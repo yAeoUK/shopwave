@@ -66,9 +66,6 @@ export function CartDrawer() {
                         <span>Subtotal</span>
                         <span>${cartTotal.toFixed(2)}</span>
                     </div>
-                    <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled>
-                        Proceed to Checkout
-                    </Button>
                      <Button variant="outline" className="w-full" onClick={() => setOpen(false)}>
                         Continue Shopping
                     </Button>
