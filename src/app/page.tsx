@@ -1,8 +1,8 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Info, RefreshCw, ShoppingCart } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Info, RefreshCw, ShoppingCart, Check } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { RequestDemoDialog } from '@/components/request-demo-dialog';
@@ -91,40 +91,74 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Testimonials Section */}
-        <section className="w-full py-20 md:py-24 lg:py-32 bg-card">
-          <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
-            <div className="space-y-3">
-              <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight">
-                Trusted by Businesses Like Yours
-              </h2>
-              <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                See what our happy customers are saying about their new online stores.
-              </p>
+        {/* Pricing Section */}
+        <section id="pricing" className="w-full py-20 md:py-24 lg:py-32 bg-card">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
+              <div className="space-y-2">
+                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Pricing</div>
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Simple, Transparent Pricing</h2>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                  Choose the plan that&apos;s right for your business. No hidden fees, ever.
+                </p>
+              </div>
             </div>
-            <div className="grid w-full grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+              {/* Monthly Plan */}
               <Card>
-                <CardContent className="p-6">
-                  <p className="text-muted-foreground">
-                    &quot;ShopWave made it incredibly simple to get my boutique online. I was up and running in a single afternoon and my sales have been climbing ever since!&quot;
-                  </p>
-                  <div className="mt-4 font-semibold">Jane Doe</div>
-                  <div className="text-sm text-muted-foreground">Owner, The Chic Boutique</div>
+                <CardHeader>
+                  <CardTitle>Monthly</CardTitle>
+                  <CardDescription>Perfect for getting started and testing the waters.</CardDescription>
+                  <div className="text-4xl font-bold pt-4">$10<span className="text-xl font-normal text-muted-foreground">/month</span></div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Unlimited Products</li>
+                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Custom Domain</li>
+                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />24/7 Support</li>
+                  </ul>
+                  <Button className="w-full">Get Started</Button>
                 </CardContent>
               </Card>
-               <Card>
-                <CardContent className="p-6">
-                  <p className="text-muted-foreground">
-                    &quot;As a small coffee roaster, I needed a professional site without the huge cost. ShopWave delivered a beautiful, functional store that my customers love.&quot;
-                  </p>
-                  <div className="mt-4 font-semibold">John Smith</div>
-                  <div className="text-sm text-muted-foreground">Founder, Artisan Roast</div>
+
+              {/* 3-Month Plan */}
+              <Card className="border-primary shadow-lg">
+                <CardHeader>
+                  <CardTitle>3 Months</CardTitle>
+                  <CardDescription>A great balance of commitment and savings.</CardDescription>
+                  <div className="text-4xl font-bold pt-4">$25<span className="text-xl font-normal text-muted-foreground">/quarter</span></div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                     <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Unlimited Products</li>
+                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Custom Domain</li>
+                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />24/7 Support</li>
+                  </ul>
+                  <Button className="w-full">Get Started</Button>
+                </CardContent>
+              </Card>
+
+              {/* Yearly Plan */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Yearly</CardTitle>
+                  <CardDescription>Maximize your savings with our annual plan.</CardDescription>
+                  <div className="text-4xl font-bold pt-4">$90<span className="text-xl font-normal text-muted-foreground">/year</span></div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                     <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Unlimited Products</li>
+                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Custom Domain</li>
+                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />24/7 Support</li>
+                  </ul>
+                  <Button className="w-full">Get Started</Button>
                 </CardContent>
               </Card>
             </div>
           </div>
         </section>
-        
+
         {/* CTA Section */}
         <section className="w-full py-20 md:py-24 lg:py-32">
             <div className="container px-4 md:px-6">

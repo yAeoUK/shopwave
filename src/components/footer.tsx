@@ -1,8 +1,14 @@
+'use client';
+
 import { Logo } from "./logo";
 import { Mail, MapPin, Phone, Twitter, Facebook, Instagram, Linkedin } from 'lucide-react';
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function Footer() {
+  const pathname = usePathname();
+  const isSaaSPage = pathname === '/';
+
   return (
     <footer className="border-t bg-card">
       <div className="container py-8">
@@ -16,46 +22,51 @@ export function Footer() {
                     © {new Date().getFullYear()} ShopWave. All rights reserved.
                 </p>
             </div>
-            <div className="space-y-4">
-                <h4 className="font-semibold text-foreground">Contact Us</h4>
-                 <ul className="space-y-2 text-sm text-muted-foreground">
-                    <li>
-                        <a href="tel:+1234567890" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary transition-colors">
-                           <Phone size={16} />
-                           <span>+1 (234) 567-890</span>
-                        </a>
-                    </li>
-                     <li>
-                        <a href="mailto:contact@shopwave.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary transition-colors">
-                           <Mail size={16} />
-                           <span>contact@shopwave.com</span>
-                        </a>
-                    </li>
-                     <li>
-                        <a href="https://maps.google.com/?q=123+Main+St,Aniville,USA" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary transition-colors">
-                           <MapPin size={16} />
-                           <span>123 Main St, Anytown, USA</span>
-                        </a>
-                    </li>
-                 </ul>
-            </div>
-             <div className="space-y-4">
-                <h4 className="font-semibold text-foreground">Follow Us</h4>
-                 <div className="flex items-center space-x-4">
-                    <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="text-muted-foreground hover:text-primary transition-colors">
-                        <Twitter size={20} />
-                    </a>
-                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-muted-foreground hover:text-primary transition-colors">
-                        <Facebook size={20} />
-                    </a>
-                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-muted-foreground hover:text-primary transition-colors">
-                        <Instagram size={20} />
-                    </a>
-                     <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-muted-foreground hover:text-primary transition-colors">
-                        <Linkedin size={20} />
-                    </a>
+
+            {!isSaaSPage && (
+              <>
+                <div className="space-y-4">
+                    <h4 className="font-semibold text-foreground">Contact Us</h4>
+                     <ul className="space-y-2 text-sm text-muted-foreground">
+                        <li>
+                            <a href="tel:+1234567890" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary transition-colors">
+                               <Phone size={16} />
+                               <span>+1 (234) 567-890</span>
+                            </a>
+                        </li>
+                         <li>
+                            <a href="mailto:contact@shopwave.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary transition-colors">
+                               <Mail size={16} />
+                               <span>contact@shopwave.com</span>
+                            </a>
+                        </li>
+                         <li>
+                            <a href="https://maps.google.com/?q=123+Main+St,Aniville,USA" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary transition-colors">
+                               <MapPin size={16} />
+                               <span>123 Main St, Anytown, USA</span>
+                            </a>
+                        </li>
+                     </ul>
                 </div>
-             </div>
+                 <div className="space-y-4">
+                    <h4 className="font-semibold text-foreground">Follow Us</h4>
+                     <div className="flex items-center space-x-4">
+                        <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="text-muted-foreground hover:text-primary transition-colors">
+                            <Twitter size={20} />
+                        </a>
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="text-muted-foreground hover:text-primary transition-colors">
+                            <Facebook size={20} />
+                        </a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="text-muted-foreground hover:text-primary transition-colors">
+                            <Instagram size={20} />
+                        </a>
+                         <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-muted-foreground hover:text-primary transition-colors">
+                            <Linkedin size={20} />
+                        </a>
+                    </div>
+                 </div>
+              </>
+            )}
         </div>
       </div>
     </footer>
