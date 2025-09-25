@@ -29,7 +29,7 @@ export default function LandingPage() {
                     Request a Demo
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                    <Link href="/products">View Live Demo</Link>
+                    <Link href="/menu">View Live Demo</Link>
                   </Button>
                 </div>
               </div>
