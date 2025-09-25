@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Info, RefreshCw, ShoppingCart, Check } from 'lucide-react';
+import { Info, RefreshCw, ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { RequestDemoDialog } from '@/components/request-demo-dialog';
@@ -55,7 +55,7 @@ export default function LandingPage() {
                 <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Key Features</div>
                 <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Everything You Need to Succeed</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  From stunning product displays to a seamless checkout experience, we&apos;ve got you covered.
+                  From stunning product displays to a seamless checkout experience, we've got you covered.
                 </p>
               </div>
             </div>
@@ -99,7 +99,7 @@ export default function LandingPage() {
                 <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Pricing</div>
                 <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Simple, Transparent Pricing</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Choose the plan that&apos;s right for your business. No hidden fees, ever.
+                  Choose the plan that's right for your business. No hidden fees, ever.
                 </p>
               </div>
             </div>
@@ -112,12 +112,7 @@ export default function LandingPage() {
                   <CardDescription>Perfect for getting started and testing the waters.</CardDescription>
                   <div className="text-4xl font-bold pt-4">$10<span className="text-xl font-normal text-muted-foreground">/month</span></div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Unlimited Products</li>
-                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Custom Domain</li>
-                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />24/7 Support</li>
-                  </ul>
+                <CardContent>
                   <Button className="w-full">Get Started</Button>
                 </CardContent>
               </Card>
@@ -129,12 +124,7 @@ export default function LandingPage() {
                   <CardDescription>A great balance of commitment and savings.</CardDescription>
                   <div className="text-4xl font-bold pt-4">$25<span className="text-xl font-normal text-muted-foreground">/quarter</span></div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                     <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Unlimited Products</li>
-                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Custom Domain</li>
-                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />24/7 Support</li>
-                  </ul>
+                <CardContent>
                   <Button className="w-full">Get Started</Button>
                 </CardContent>
               </Card>
@@ -146,12 +136,7 @@ export default function LandingPage() {
                   <CardDescription>Maximize your savings with our annual plan.</CardDescription>
                   <div className="text-4xl font-bold pt-4">$90<span className="text-xl font-normal text-muted-foreground">/year</span></div>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                     <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Unlimited Products</li>
-                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />Custom Domain</li>
-                    <li className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" />24/7 Support</li>
-                  </ul>
+                <CardContent>
                   <Button className="w-full">Get Started</Button>
                 </CardContent>
               </Card>
