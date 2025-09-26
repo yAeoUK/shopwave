@@ -3,7 +3,10 @@
 import { ProductCard } from '@/components/product-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProducts } from '@/contexts/product-context';
-import { Suspense } from 'react';
+import { Suspense, useState, useMemo } from 'react';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 function ProductGridSkeleton() {
   return (
@@ -27,12 +30,55 @@ function ProductGridSkeleton() {
 
 function ProductGrid() {
   const { products } = useProducts();
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const categories = useMemo(() => {
+    const allCategories = products.map(p => p.category);
+    return ['All', ...Array.from(new Set(allCategories))];
+  }, [products]);
+
+  const filteredProducts = useMemo(() => {
+    return products.filter(product => {
+      const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
+      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
+      return matchesCategory && matchesSearch;
+    });
+  }, [products, searchTerm, selectedCategory]);
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {products.map(product => (
-        <ProductCard key={product.id} product={product} />
-      ))}
+    <div>
+        <div className="mb-8 flex flex-col sm:flex-row gap-4 justify-between items-center">
+            <div className="relative w-full max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                    placeholder="Search products..."
+                    className="pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
+            <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+                <TabsList className="grid w-full grid-cols-3 sm:w-auto sm:grid-flow-col">
+                    {categories.map(category => (
+                        <TabsTrigger key={category} value={category}>{category}</TabsTrigger>
+                    ))}
+                </TabsList>
+            </Tabs>
+        </div>
+
+        {filteredProducts.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredProducts.map(product => (
+                <ProductCard key={product.id} product={product} />
+            ))}
+            </div>
+        ) : (
+            <div className="text-center py-16">
+                <h2 className="text-2xl font-semibold">No Products Found</h2>
+                <p className="text-muted-foreground mt-2">Try adjusting your search or filter criteria.</p>
+            </div>
+        )}
     </div>
   );
 }
