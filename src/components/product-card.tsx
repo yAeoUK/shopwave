@@ -12,9 +12,10 @@ import { cn } from '@/lib/utils';
 interface ProductCardProps {
   product: Product;
   variant?: 'default' | 'compact';
+  className?: string;
 }
 
-export function ProductCard({ product, variant = 'default' }: ProductCardProps) {
+export function ProductCard({ product, variant = 'default', className }: ProductCardProps) {
   const { addToCart } = useCart();
 
   const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -55,7 +56,7 @@ export function ProductCard({ product, variant = 'default' }: ProductCardProps) 
   }
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg">
+    <Card className={cn("flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg", className)}>
       <CardHeader className="p-0">
         <Link href={`/shopwave/${product.id}`} className="block">
           <div className="relative aspect-video overflow-hidden">

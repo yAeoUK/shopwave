@@ -8,11 +8,30 @@ import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Product } from '@/lib/types';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 function ProductGridSkeleton() {
   return (
     <div className="space-y-8">
-      {Array.from({ length: 3 }).map((_, i) => (
+       {/* Skeleton for new sections */}
+      <div>
+        <Skeleton className="h-8 w-1/4 mb-4" />
+        <div className="flex gap-6">
+            <Skeleton className="h-[350px] w-1/4 rounded-xl" />
+            <Skeleton className="h-[350px] w-1/4 rounded-xl" />
+            <Skeleton className="h-[350px] w-1/4 rounded-xl" />
+        </div>
+      </div>
+       <div>
+        <Skeleton className="h-8 w-1/4 mb-4" />
+        <div className="flex gap-6">
+            <Skeleton className="h-[350px] w-1/4 rounded-xl" />
+            <Skeleton className="h-[350px] w-1/4 rounded-xl" />
+            <Skeleton className="h-[350px] w-1/4 rounded-xl" />
+        </div>
+      </div>
+      {/* Skeleton for categories */}
+      {Array.from({ length: 2 }).map((_, i) => (
         <div key={i}>
           <Skeleton className="h-8 w-1/4 mb-4" />
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -41,6 +60,9 @@ function ProductGrid() {
   const [searchTerm, setSearchTerm] = useState('');
   const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
+  const featuredProducts = useMemo(() => products.slice(0, 4), [products]);
+  const latestProducts = useMemo(() => products.slice(-4).reverse(), [products]);
+
   const filteredProducts = useMemo(() => {
     return products.filter(product =>
       product.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -55,7 +77,8 @@ function ProductGrid() {
   }, [filteredProducts]);
 
   const categories = useMemo(() => {
-    return Object.keys(productsByCategory);
+    // Filter out categories that have no products after search
+    return Object.keys(productsByCategory).filter(cat => productsByCategory[cat].length > 0);
   }, [productsByCategory]);
 
   const handleTabClick = (category: string) => {
@@ -66,30 +89,69 @@ function ProductGrid() {
   }
 
   return (
-    <div>
-      <div className="mb-8 flex flex-col sm:flex-row gap-4 justify-between items-center sticky top-16 bg-background/95 py-4 z-10">
-        <div className="relative w-full max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input
-            placeholder="Search products..."
-            className="pl-10"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-        <Tabs defaultValue={categories[0]} className="w-full sm:w-auto">
-          <TabsList className="grid w-full grid-cols-3 sm:w-auto sm:grid-flow-col">
-            {categories.map(category => (
-              <TabsTrigger key={category} value={category} onClick={() => handleTabClick(category)}>{category}</TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+    <div className='space-y-12'>
+        <section>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Featured Products</h2>
+            <Carousel opts={{ align: "start", loop: true }} className="w-full">
+                <CarouselContent>
+                    {featuredProducts.map(product => (
+                        <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                             <div className="p-1 h-full">
+                                <ProductCard product={product} className="h-full" />
+                            </div>
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <CarouselPrevious className="hidden lg:flex" />
+                <CarouselNext className="hidden lg:flex" />
+            </Carousel>
+        </section>
+
+        <section>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Latest Arrivals</h2>
+            <Carousel opts={{ align: "start", loop: true }} className="w-full">
+                <CarouselContent>
+                    {latestProducts.map(product => (
+                        <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                            <div className="p-1 h-full">
+                                <ProductCard product={product} className="h-full" />
+                            </div>
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <CarouselPrevious className="hidden lg:flex" />
+                <CarouselNext className="hidden lg:flex" />
+            </Carousel>
+        </section>
+
+
+      <div className="sticky top-16 bg-background/95 py-4 z-10 -mx-4 px-4 border-t border-b">
+          <div className="container mx-auto px-0 flex flex-col sm:flex-row gap-4 justify-between items-center">
+            <div className="relative w-full max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                    placeholder="Search products..."
+                    className="pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
+             {categories.length > 0 && (
+                 <Tabs defaultValue={categories[0]} className="w-full sm:w-auto">
+                    <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:grid-flow-col">
+                        {categories.map(category => (
+                        <TabsTrigger key={category} value={category} onClick={() => handleTabClick(category)}>{category}</TabsTrigger>
+                        ))}
+                    </TabsList>
+                </Tabs>
+             )}
+          </div>
       </div>
 
       {filteredProducts.length > 0 ? (
         <div className="space-y-12">
             {categories.map(category => (
-                 <div key={category} ref={el => categoryRefs.current[category] = el}>
+                 <div key={category} ref={el => categoryRefs.current[category] = el} className="scroll-mt-32">
                     <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">{category}</h2>
                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {productsByCategory[category].map(product => (
@@ -102,7 +164,7 @@ function ProductGrid() {
       ) : (
         <div className="text-center py-16">
           <h2 className="text-2xl font-semibold">No Products Found</h2>
-          <p className="text-muted-foreground mt-2">Try adjusting your search criteria.</p>
+          <p className="text-muted-foreground mt-2">Try adjusting your search or filter.</p>
         </div>
       )}
     </div>
