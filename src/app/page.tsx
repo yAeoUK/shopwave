@@ -7,6 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { RequestDemoDialog } from '@/components/request-demo-dialog';
 import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
 
 export default function LandingPage() {
   const [isDemoDialogOpen, setIsDemoDialogOpen] = useState(false);
@@ -118,7 +119,8 @@ export default function LandingPage() {
               </Card>
 
               {/* 3-Month Plan */}
-              <Card className="border-primary shadow-lg">
+              <Card className="border-primary shadow-lg relative">
+                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2">Save ~17%</Badge>
                 <CardHeader>
                   <CardTitle>3 Months</CardTitle>
                   <CardDescription>A great balance of commitment and savings.</CardDescription>
@@ -130,7 +132,8 @@ export default function LandingPage() {
               </Card>
 
               {/* Yearly Plan */}
-              <Card>
+              <Card className="relative">
+                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2">Save 25%</Badge>
                 <CardHeader>
                   <CardTitle>Yearly</CardTitle>
                   <CardDescription>Maximize your savings with our annual plan.</CardDescription>
