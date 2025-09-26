@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setUser(null);
-    router.push('/');
+    router.push('/shopwave');
   };
 
   const register = (name: string, email: string) => {
