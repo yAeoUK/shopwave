@@ -8,6 +8,9 @@ import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 function ProductGridSkeleton() {
   return (
@@ -56,102 +59,89 @@ function ProductGridSkeleton() {
 
 function ProductGrid() {
   const { products } = useProducts();
-  const [searchTerm, setSearchTerm] = useState('');
-  const categoryRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const router = useRouter();
 
   const featuredProducts = useMemo(() => products.slice(0, 4), [products]);
   const latestProducts = useMemo(() => products.slice(-4).reverse(), [products]);
 
-  const filteredProducts = useMemo(() => {
-    return products.filter(product =>
-      product.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [products, searchTerm]);
-
   const productsByCategory = useMemo(() => {
-    return filteredProducts.reduce((acc, product) => {
+    return products.reduce((acc, product) => {
       (acc[product.category] = acc[product.category] || []).push(product);
       return acc;
     }, {} as Record<string, Product[]>);
-  }, [filteredProducts]);
+  }, [products]);
+  
+  const categories = useMemo(() => Object.keys(productsByCategory), [productsByCategory]);
 
-  const categories = useMemo(() => {
-    // Filter out categories that have no products after search
-    return Object.keys(productsByCategory).filter(cat => productsByCategory[cat].length > 0);
-  }, [productsByCategory]);
-
-  const handleTabClick = (category: string) => {
-    categoryRefs.current[category]?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-    });
-  }
+  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const searchQuery = formData.get('search') as string;
+    router.push(`/shopwave/search?q=${encodeURIComponent(searchQuery)}`);
+  };
 
   return (
     <div className='space-y-12'>
-      <div className="relative w-full max-w-lg mx-auto mb-12">
+       <form onSubmit={handleSearchSubmit} className="relative w-full max-w-lg mx-auto mb-12">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
+            name="search"
             placeholder="Search our entire collection..."
             className="pl-10 h-12 text-base"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
         />
+        <Button type="submit" className="sr-only">Search</Button>
+      </form>
+
+      <div className="space-y-12">
+          <section>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Featured Products</h2>
+              <Carousel opts={{ align: "start", loop: true }} className="w-full">
+                  <CarouselContent>
+                      {featuredProducts.map(product => (
+                          <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                              <div className="p-1 h-full">
+                                  <ProductCard product={product} className="h-full" />
+                              </div>
+                          </CarouselItem>
+                      ))}
+                  </CarouselContent>
+                  <CarouselPrevious className="hidden lg:flex" />
+                  <CarouselNext className="hidden lg:flex" />
+              </Carousel>
+          </section>
+
+          <section>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Latest Arrivals</h2>
+              <Carousel opts={{ align: "start", loop: true }} className="w-full">
+                  <CarouselContent>
+                      {latestProducts.map(product => (
+                          <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                              <div className="p-1 h-full">
+                                  <ProductCard product={product} className="h-full" />
+                              </div>
+                          </CarouselItem>
+                      ))}
+                  </CarouselContent>
+                  <CarouselPrevious className="hidden lg:flex" />
+                  <CarouselNext className="hidden lg:flex" />
+              </Carousel>
+          </section>
+
+          {categories.map(category => (
+               <div key={category} className="scroll-mt-32">
+                  <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">
+                    <Link href={`/shopwave/category/${encodeURIComponent(category)}`} className="hover:text-primary transition-colors">
+                        {category}
+                    </Link>
+                  </h2>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {productsByCategory[category].slice(0, 4).map(product => (
+                          <ProductCard key={product.id} product={product} />
+                      ))}
+                  </div>
+              </div>
+          ))}
       </div>
-
-      {filteredProducts.length > 0 ? (
-        <div className="space-y-12">
-            <section>
-                <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Featured Products</h2>
-                <Carousel opts={{ align: "start", loop: true }} className="w-full">
-                    <CarouselContent>
-                        {featuredProducts.map(product => (
-                            <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
-                                <div className="p-1 h-full">
-                                    <ProductCard product={product} className="h-full" />
-                                </div>
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                    <CarouselPrevious className="hidden lg:flex" />
-                    <CarouselNext className="hidden lg:flex" />
-                </Carousel>
-            </section>
-
-            <section>
-                <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Latest Arrivals</h2>
-                <Carousel opts={{ align: "start", loop: true }} className="w-full">
-                    <CarouselContent>
-                        {latestProducts.map(product => (
-                            <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
-                                <div className="p-1 h-full">
-                                    <ProductCard product={product} className="h-full" />
-                                </div>
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                    <CarouselPrevious className="hidden lg:flex" />
-                    <CarouselNext className="hidden lg:flex" />
-                </Carousel>
-            </section>
-
-            {categories.map(category => (
-                 <div key={category} ref={el => categoryRefs.current[category] = el} className="scroll-mt-32">
-                    <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">{category}</h2>
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {productsByCategory[category].map(product => (
-                            <ProductCard key={product.id} product={product} />
-                        ))}
-                    </div>
-                </div>
-            ))}
-        </div>
-      ) : (
-        <div className="text-center py-16">
-          <h2 className="text-2xl font-semibold">No Products Found</h2>
-          <p className="text-muted-foreground mt-2">Try adjusting your search or filter.</p>
-        </div>
-      )}
     </div>
   );
 }
