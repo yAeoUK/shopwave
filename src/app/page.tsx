@@ -3,7 +3,6 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Info, RefreshCw, ShoppingCart } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { RequestDemoDialog } from '@/components/request-demo-dialog';
 import { useState } from 'react';
@@ -102,7 +101,6 @@ export default function LandingPage() {
                   <div className="text-4xl font-bold pt-4">$10<span className="text-xl font-normal text-muted-foreground">/month</span></div>
                 </CardHeader>
                 <CardContent>
-                  <Button className="w-full">Get Started</Button>
                 </CardContent>
               </Card>
 
@@ -115,7 +113,6 @@ export default function LandingPage() {
                   <div className="text-4xl font-bold pt-4">$25<span className="text-xl font-normal text-muted-foreground">/quarter</span></div>
                 </CardHeader>
                 <CardContent>
-                  <Button className="w-full">Get Started</Button>
                 </CardContent>
               </Card>
 
@@ -128,7 +125,6 @@ export default function LandingPage() {
                   <div className="text-4xl font-bold pt-4">$90<span className="text-xl font-normal text-muted-foreground">/year</span></div>
                 </CardHeader>
                 <CardContent>
-                  <Button className="w-full">Get Started</Button>
                 </CardContent>
               </Card>
             </div>
