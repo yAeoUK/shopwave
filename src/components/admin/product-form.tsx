@@ -25,6 +25,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { Product } from '@/lib/types';
 import { useProducts } from '@/contexts/product-context';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -42,8 +49,14 @@ interface ProductFormProps {
 }
 
 export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
-  const { addProduct, updateProduct } = useProducts();
+  const { addProduct, updateProduct, products } = useProducts();
   const isEditing = !!product;
+  const [isAddingNewCategory, setIsAddingNewCategory] = React.useState(false);
+
+  const categories = React.useMemo(() => {
+    const categorySet = new Set(products.map(p => p.category));
+    return Array.from(categorySet);
+  }, [products]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -64,8 +77,6 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
     },
   });
   
-  // Reset form when the product to edit changes
-  // or when opening to create a new one
   React.useEffect(() => {
     if (isOpen) {
         form.reset(isEditing ? product : {
@@ -76,9 +87,19 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
             imageUrl: 'https://picsum.photos/seed/new/600/400',
             imageHint: 'new product',
         });
+        setIsAddingNewCategory(false);
     }
   }, [isOpen, product, isEditing, form]);
 
+  const handleCategoryChange = (value: string) => {
+    if (value === 'add-new') {
+      setIsAddingNewCategory(true);
+      form.setValue('category', '');
+    } else {
+      setIsAddingNewCategory(false);
+      form.setValue('category', value);
+    }
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (isEditing) {
@@ -135,17 +156,37 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     </FormItem>
                     )}
                 />
-                <FormField
+                 <FormField
                     control={form.control}
                     name="category"
                     render={({ field }) => (
-                    <FormItem>
+                      <FormItem>
                         <FormLabel>Category</FormLabel>
-                        <FormControl><Input {...field} /></FormControl>
+                        {isAddingNewCategory ? (
+                          <FormControl>
+                            <Input placeholder="New category name" {...field} autoFocus />
+                          </FormControl>
+                        ) : (
+                          <Select onValueChange={handleCategoryChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {categories.map(cat => (
+                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                              ))}
+                              <SelectItem value="add-new">
+                                <span className='text-primary'>+ Add New Category</span>
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
                         <FormMessage />
-                    </FormItem>
+                      </FormItem>
                     )}
-                />
+                  />
                </div>
               <FormField
                 control={form.control}
