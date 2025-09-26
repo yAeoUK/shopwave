@@ -39,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       setUser({ ...regularUser, email, name: email.split('@')[0] });
     }
-    router.push('/');
+    router.push('/shopwave');
   };
 
   const logout = () => {
@@ -55,7 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email,
       isAdmin: false,
     });
-    router.push('/');
+    router.push('/shopwave');
   };
 
   const isAuthenticated = !!user;
