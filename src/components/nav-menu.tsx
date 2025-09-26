@@ -105,7 +105,9 @@ export function NavMenu() {
       <NavigationMenuList>
         <NavigationMenuItem>
             <Link href="/shopwave" legacyBehavior passHref>
-                <NavigationMenuLink className={navigationMenuTriggerStyle()}>Home</NavigationMenuLink>
+                <NavigationMenuLink asChild>
+                    <a className={navigationMenuTriggerStyle()}>Home</a>
+                </NavigationMenuLink>
             </Link>
         </NavigationMenuItem>
         <NavigationMenuItem>
