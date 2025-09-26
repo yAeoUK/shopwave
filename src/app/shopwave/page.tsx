@@ -6,7 +6,6 @@ import { useProducts } from '@/contexts/product-context';
 import { Suspense, useState, useMemo, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Product } from '@/lib/types';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
@@ -90,66 +89,52 @@ function ProductGrid() {
 
   return (
     <div className='space-y-12'>
-        <section>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Featured Products</h2>
-            <Carousel opts={{ align: "start", loop: true }} className="w-full">
-                <CarouselContent>
-                    {featuredProducts.map(product => (
-                        <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
-                             <div className="p-1 h-full">
-                                <ProductCard product={product} className="h-full" />
-                            </div>
-                        </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <CarouselPrevious className="hidden lg:flex" />
-                <CarouselNext className="hidden lg:flex" />
-            </Carousel>
-        </section>
-
-        <section>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Latest Arrivals</h2>
-            <Carousel opts={{ align: "start", loop: true }} className="w-full">
-                <CarouselContent>
-                    {latestProducts.map(product => (
-                        <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
-                            <div className="p-1 h-full">
-                                <ProductCard product={product} className="h-full" />
-                            </div>
-                        </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <CarouselPrevious className="hidden lg:flex" />
-                <CarouselNext className="hidden lg:flex" />
-            </Carousel>
-        </section>
-
-
-      <div className="sticky top-16 bg-background/95 py-4 z-10 -mx-4 px-4 border-t border-b">
-          <div className="container mx-auto px-0 flex flex-col sm:flex-row gap-4 justify-between items-center">
-            <div className="relative w-full max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input
-                    placeholder="Search products..."
-                    className="pl-10"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-            </div>
-             {categories.length > 0 && (
-                 <Tabs defaultValue={categories[0]} className="w-full sm:w-auto">
-                    <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:grid-flow-col">
-                        {categories.map(category => (
-                        <TabsTrigger key={category} value={category} onClick={() => handleTabClick(category)}>{category}</TabsTrigger>
-                        ))}
-                    </TabsList>
-                </Tabs>
-             )}
-          </div>
+      <div className="relative w-full max-w-lg mx-auto mb-12">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <Input
+            placeholder="Search our entire collection..."
+            className="pl-10 h-12 text-base"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+        />
       </div>
 
       {filteredProducts.length > 0 ? (
         <div className="space-y-12">
+            <section>
+                <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Featured Products</h2>
+                <Carousel opts={{ align: "start", loop: true }} className="w-full">
+                    <CarouselContent>
+                        {featuredProducts.map(product => (
+                            <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                                <div className="p-1 h-full">
+                                    <ProductCard product={product} className="h-full" />
+                                </div>
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="hidden lg:flex" />
+                    <CarouselNext className="hidden lg:flex" />
+                </Carousel>
+            </section>
+
+            <section>
+                <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Latest Arrivals</h2>
+                <Carousel opts={{ align: "start", loop: true }} className="w-full">
+                    <CarouselContent>
+                        {latestProducts.map(product => (
+                            <CarouselItem key={product.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                                <div className="p-1 h-full">
+                                    <ProductCard product={product} className="h-full" />
+                                </div>
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
+                    <CarouselPrevious className="hidden lg:flex" />
+                    <CarouselNext className="hidden lg:flex" />
+                </Carousel>
+            </section>
+
             {categories.map(category => (
                  <div key={category} ref={el => categoryRefs.current[category] = el} className="scroll-mt-32">
                     <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">{category}</h2>
