@@ -17,32 +17,20 @@ export default function LandingPage() {
         {/* Hero Section */}
         <section className="w-full py-20 md:py-32 lg:py-40 bg-card">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 xl:gap-16">
-              <div className="flex flex-col justify-center space-y-4">
-                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                  Your Online Store, Effortlessly Launched
-                </h1>
-                <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                  ShopWave provides small businesses with a powerful, easy-to-use platform to create a beautiful online presence and start selling in minutes.
-                </p>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button size="lg" onClick={() => setIsDemoDialogOpen(true)}>
-                    Request a Demo
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/shopwave">View Live Demo</Link>
-                  </Button>
-                </div>
-              </div>
-              <div className="relative aspect-video overflow-hidden rounded-xl">
-                <Image
-                  alt="Hero"
-                  className="object-cover"
-                  src="https://picsum.photos/seed/saas-hero/1200/675"
-                  data-ai-hint="online store laptop"
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 50vw"
-                />
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+              <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
+                Your Online Store, Effortlessly Launched
+              </h1>
+              <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                ShopWave provides small businesses with a powerful, easy-to-use platform to create a beautiful online presence and start selling in minutes.
+              </p>
+              <div className="flex flex-col gap-2 min-[400px]:flex-row">
+                <Button size="lg" onClick={() => setIsDemoDialogOpen(true)}>
+                  Request a Demo
+                </Button>
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/shopwave">View Live Demo</Link>
+                </Button>
               </div>
             </div>
           </div>
