@@ -11,6 +11,7 @@ import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 function ProductDetailSkeleton() {
     return (
@@ -18,6 +19,11 @@ function ProductDetailSkeleton() {
              <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
                 <div>
                     <Skeleton className="aspect-video w-full rounded-lg" />
+                    <div className="mt-4 grid grid-cols-5 gap-4">
+                        {Array.from({length: 4}).map((_, i) => (
+                            <Skeleton key={i} className="aspect-square w-full rounded-md" />
+                        ))}
+                    </div>
                 </div>
                 <div className="space-y-4">
                     <Skeleton className="h-10 w-3/4" />
@@ -38,6 +44,7 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
+  const [selectedImage, setSelectedImage] = useState(0);
 
   useEffect(() => {
     if (id) {
@@ -45,6 +52,7 @@ export default function ProductDetailPage() {
         setLoading(true);
         const fetchedProduct = await getProductById(id);
         setProduct(fetchedProduct || null);
+        setSelectedImage(0);
         setLoading(false);
       };
       fetchProduct();
@@ -66,19 +74,46 @@ export default function ProductDetailPage() {
       </div>
     );
   }
+  
+  const currentImage = product.imageUrls[selectedImage];
 
   return (
     <div className="container py-8 md:py-12">
       <div className="grid md:grid-cols-2 gap-8 lg:gap-16">
-        <div className="relative aspect-video overflow-hidden rounded-lg shadow-lg">
-          <Image
-            src={product.imageUrl}
-            alt={product.name}
-            fill
-            sizes="(max-width: 768px) 100vw, 50vw"
-            data-ai-hint={product.imageHint}
-            className="object-cover"
-          />
+        <div>
+            <div className="relative aspect-video overflow-hidden rounded-lg shadow-lg">
+                <Image
+                    src={currentImage.url}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    data-ai-hint={currentImage.hint}
+                    className="object-cover"
+                />
+            </div>
+            {product.imageUrls.length > 1 && (
+                <div className="mt-4 grid grid-cols-5 gap-4">
+                    {product.imageUrls.map((image, index) => (
+                        <button
+                            key={index}
+                            onClick={() => setSelectedImage(index)}
+                            className={cn(
+                                "relative aspect-square overflow-hidden rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
+                                selectedImage === index ? "ring-2 ring-primary ring-offset-2" : "hover:opacity-80"
+                            )}
+                        >
+                            <Image
+                                src={image.url}
+                                alt={`Thumbnail ${index + 1}`}
+                                fill
+                                sizes="20vw"
+                                data-ai-hint={image.hint}
+                                className="object-cover"
+                            />
+                        </button>
+                    ))}
+                </div>
+            )}
         </div>
         <div className="flex flex-col">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{product.name}</h1>

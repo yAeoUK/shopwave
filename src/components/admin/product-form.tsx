@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -32,14 +32,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { PlusCircle, Trash2 } from 'lucide-react';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
   description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
   price: z.coerce.number().min(0.01, { message: 'Price must be greater than 0.' }),
   category: z.string().min(2, { message: 'Category is required.' }),
-  imageUrl: z.string().url({ message: 'Please enter a valid image URL.' }),
-  imageHint: z.string().min(2, { message: 'Image hint is required.' }),
+  imageUrls: z.array(z.object({
+    url: z.string().url({ message: 'Please enter a valid image URL.' }),
+    hint: z.string().min(2, { message: 'Image hint is required.' }),
+  })).min(1, { message: 'At least one image is required.' }),
 });
 
 interface ProductFormProps {
@@ -60,21 +63,18 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: isEditing ? {
-        name: product.name,
-        description: product.description,
-        price: product.price,
-        category: product.category,
-        imageUrl: product.imageUrl,
-        imageHint: product.imageHint,
-    } : {
-        name: '',
-        description: '',
-        price: 0,
-        category: '',
-        imageUrl: 'https://picsum.photos/seed/new/600/400',
-        imageHint: 'new product',
+    defaultValues: {
+      name: '',
+      description: '',
+      price: 0,
+      category: '',
+      imageUrls: [{ url: 'https://picsum.photos/seed/new/600/400', hint: 'new product' }],
     },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: 'imageUrls',
   });
   
   React.useEffect(() => {
@@ -84,8 +84,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
             description: '',
             price: 0,
             category: '',
-            imageUrl: 'https://picsum.photos/seed/new/600/400',
-            imageHint: 'new product',
+            imageUrls: [{ url: 'https://picsum.photos/seed/new/600/400', hint: 'new product' }],
         });
         setIsAddingNewCategory(false);
     }
@@ -112,14 +111,14 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{isEditing ? 'Edit Product' : 'Add New Product'}</DialogTitle>
           <DialogDescription>
             {isEditing ? 'Update the details of this product.' : 'Fill in the details for the new product.'}
           </DialogDescription>
         </DialogHeader>
-        <div className="py-4">
+        <div className="py-4 max-h-[80vh] overflow-y-auto pr-4">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
@@ -188,29 +187,60 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     )}
                   />
                </div>
-              <FormField
-                control={form.control}
-                name="imageUrl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Image URL</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="imageHint"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Image Hint</FormLabel>
-                    <FormControl><Input {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <DialogFooter>
+               
+              <div>
+                <FormLabel>Images</FormLabel>
+                <div className="space-y-4 mt-2">
+                  {fields.map((field, index) => (
+                    <div key={field.id} className="flex gap-2 items-end">
+                      <div className="grid grid-cols-2 gap-2 flex-1">
+                        <FormField
+                          control={form.control}
+                          name={`imageUrls.${index}.url`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={cn(index !== 0 && "sr-only")}>URL</FormLabel>
+                              <FormControl><Input {...field} placeholder="Image URL" /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`imageUrls.${index}.hint`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className={cn(index !== 0 && "sr-only")}>Hint</FormLabel>
+                              <FormControl><Input {...field} placeholder="Image hint" /></FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        onClick={() => remove(index)}
+                        disabled={fields.length <= 1}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => append({ url: '', hint: '' })}
+                  >
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Add Image
+                  </Button>
+                </div>
+              </div>
+
+              <DialogFooter className='pt-4'>
                 <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
                 <Button type="submit">
                     {form.formState.isSubmitting ? 'Saving...' : 'Save Product'}

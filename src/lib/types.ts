@@ -3,8 +3,7 @@ export type Product = {
   name: string;
   description: string;
   price: number;
-  imageUrl: string;
-  imageHint: string;
+  imageUrls: { url: string; hint: string }[];
   category: string;
 };
 

@@ -97,9 +97,9 @@ export function ProductTable() {
                         alt={product.name}
                         className="aspect-square rounded-md object-cover"
                         height="64"
-                        src={product.imageUrl}
+                        src={product.imageUrls[0]?.url || 'https://placehold.co/64x64'}
                         width="64"
-                        data-ai-hint={product.imageHint}
+                        data-ai-hint={product.imageUrls[0]?.hint}
                       />
                     </TableCell>
                     <TableCell className="font-medium">{product.name}</TableCell>

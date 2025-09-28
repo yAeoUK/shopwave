@@ -17,6 +17,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, variant = 'default', className }: ProductCardProps) {
   const { addToCart } = useCart();
+  const firstImage = product.imageUrls[0];
 
   const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -30,11 +31,11 @@ export function ProductCard({ product, variant = 'default', className }: Product
         <div className="flex items-start gap-4 p-2 rounded-lg hover:bg-card transition-colors">
           <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
             <Image
-              src={product.imageUrl}
+              src={firstImage?.url || 'https://placehold.co/80x80'}
               alt={product.name}
               fill
               sizes="80px"
-              data-ai-hint={product.imageHint}
+              data-ai-hint={firstImage?.hint}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </div>
@@ -61,11 +62,11 @@ export function ProductCard({ product, variant = 'default', className }: Product
         <Link href={`/shopwave/${product.id}`} className="block">
           <div className="relative aspect-video overflow-hidden">
             <Image
-              src={product.imageUrl}
+              src={firstImage?.url || 'https://placehold.co/600x400'}
               alt={product.name}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              data-ai-hint={product.imageHint}
+              data-ai-hint={firstImage?.hint}
               className="object-cover transition-transform duration-300 hover:scale-105"
             />
           </div>

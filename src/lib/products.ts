@@ -1,19 +1,41 @@
 import productData from './placeholder-images.json';
 import type { Product } from './types';
 
-let products: Product[] = productData.products;
+let products: Product[] = productData.products.map(p => ({
+    ...p,
+    // This mapping is to maintain compatibility with old structure if any.
+    // New products should have imageUrls.
+    // @ts-ignore
+    imageUrl: p.imageUrl || (p.imageUrls && p.imageUrls[0]?.url),
+    // @ts-ignore
+    imageHint: p.imageHint || (p.imageUrls && p.imageUrls[0]?.hint),
+}));
 
 // Simulate a database delay
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export async function getProducts(): Promise<Product[]> {
   await delay(100);
-  return products;
+  return products.map(p => ({
+      ...p,
+      // @ts-ignore
+      imageUrl: p.imageUrl || (p.imageUrls && p.imageUrls[0]?.url),
+      // @ts-ignore
+      imageHint: p.imageHint || (p.imageUrls && p.imageUrls[0]?.hint),
+  }));
 }
 
 export async function getProductById(id: string): Promise<Product | undefined> {
   await delay(50);
-  return products.find(p => p.id === id);
+  const product = products.find(p => p.id === id);
+  if (!product) return undefined;
+  return {
+    ...product,
+    // @ts-ignore
+    imageUrl: product.imageUrl || (product.imageUrls && product.imageUrls[0]?.url),
+    // @ts-ignore
+    imageHint: product.imageHint || (product.imageUrls && product.imageUrls[0]?.hint),
+  }
 }
 
 export async function addProduct(product: Omit<Product, 'id'>): Promise<Product> {

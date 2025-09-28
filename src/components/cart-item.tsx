@@ -22,16 +22,18 @@ export function CartItemComponent({ item }: CartItemProps) {
   const handleQuantityChange = (newQuantity: number) => {
     updateQuantity(product.id, newQuantity);
   };
+  
+  const firstImage = product.imageUrls[0];
 
   return (
     <div className="flex items-start gap-4 py-4">
       <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md">
         <Image
-          src={product.imageUrl}
+          src={firstImage?.url || 'https://placehold.co/96x96'}
           alt={product.name}
           fill
           sizes="96px"
-          data-ai-hint={product.imageHint}
+          data-ai-hint={firstImage?.hint}
           className="object-cover"
         />
       </div>

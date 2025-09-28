@@ -5,8 +5,20 @@
       "name": "Aura Wireless Headphones",
       "description": "Experience immersive sound with these sleek, noise-cancelling wireless headphones. Up to 40 hours of battery life.",
       "price": 199.99,
-      "imageUrl": "https://picsum.photos/seed/sw1/600/400",
-      "imageHint": "wireless headphones",
+      "imageUrls": [
+        {
+          "url": "https://picsum.photos/seed/sw1/600/400",
+          "hint": "wireless headphones"
+        },
+        {
+          "url": "https://picsum.photos/seed/sw1a/600/400",
+          "hint": "headphone detail"
+        },
+        {
+          "url": "https://picsum.photos/seed/sw1b/600/400",
+          "hint": "person wearing headphones"
+        }
+      ],
       "category": "Electronics"
     },
     {
@@ -14,8 +26,20 @@
       "name": "Zenith Smartwatch",
       "description": "Stay connected and track your fitness goals with the Zenith Smartwatch. Features a vibrant AMOLED display and GPS.",
       "price": 249.99,
-      "imageUrl": "https://picsum.photos/seed/sw2/600/400",
-      "imageHint": "smartwatch",
+      "imageUrls": [
+        {
+          "url": "https://picsum.photos/seed/sw2/600/400",
+          "hint": "smartwatch"
+        },
+        {
+          "url": "https://picsum.photos/seed/sw2a/600/400",
+          "hint": "smartwatch screen"
+        },
+        {
+          "url": "https://picsum.photos/seed/sw2b/600/400",
+          "hint": "wrist with smartwatch"
+        }
+      ],
       "category": "Electronics"
     },
     {
@@ -23,8 +47,12 @@
       "name": "ErgoFlow Mechanical Keyboard",
       "description": "A durable and responsive mechanical keyboard designed for coders and gamers. Customizable RGB backlighting.",
       "price": 129.99,
-      "imageUrl": "https://picsum.photos/seed/sw3/600/400",
-      "imageHint": "mechanical keyboard",
+      "imageUrls": [
+        {
+          "url": "https://picsum.photos/seed/sw3/600/400",
+          "hint": "mechanical keyboard"
+        }
+      ],
       "category": "Computers"
     },
     {
@@ -32,8 +60,16 @@
       "name": "Nomad's Adventure Backpack",
       "description": "A versatile and waterproof backpack for your daily commute or weekend adventures. Multiple compartments and laptop sleeve.",
       "price": 89.99,
-      "imageUrl": "https://picsum.photos/seed/sw4/600/400",
-      "imageHint": "adventure backpack",
+      "imageUrls": [
+        {
+          "url": "https://picsum.photos/seed/sw4/600/400",
+          "hint": "adventure backpack"
+        },
+        {
+          "url": "https://picsum.photos/seed/sw4a/600/400",
+          "hint": "backpack open"
+        }
+      ],
       "category": "Accessories"
     },
     {
@@ -41,8 +77,12 @@
       "name": "Flexi-Grip Yoga Mat",
       "description": "Eco-friendly, non-slip yoga mat for a perfect practice. Made from sustainable materials. Includes a carrying strap.",
       "price": 49.99,
-      "imageUrl": "https://picsum.photos/seed/sw5/600/400",
-      "imageHint": "yoga mat",
+      "imageUrls": [
+        {
+          "url": "https://picsum.photos/seed/sw5/600/400",
+          "hint": "yoga mat"
+        }
+      ],
       "category": "Sports"
     },
     {
@@ -50,8 +90,12 @@
       "name": "Artisan Pour-Over Coffee Set",
       "description": "Brew the perfect cup of coffee with this elegant pour-over set. Includes a ceramic dripper and a glass carafe.",
       "price": 64.99,
-      "imageUrl": "https://picsum.photos/seed/sw6/600/400",
-      "imageHint": "coffee set",
+      "imageUrls": [
+        {
+          "url": "https://picsum.photos/seed/sw6/600/400",
+          "hint": "coffee set"
+        }
+      ],
       "category": "Home"
     },
     {
@@ -59,8 +103,12 @@
       "name": "Terra Smart Garden",
       "description": "Grow your own herbs and vegetables indoors with this automated smart garden. Self-watering and with an integrated LED grow light.",
       "price": 179.99,
-      "imageUrl": "https://picsum.photos/seed/sw7/600/400",
-      "imageHint": "smart garden",
+      "imageUrls": [
+        {
+          "url": "https://picsum.photos/seed/sw7/600/400",
+          "hint": "smart garden"
+        }
+      ],
       "category": "Home"
     },
     {
@@ -68,8 +116,12 @@
       "name": "Velocity Pro Gaming Mouse",
       "description": "Ultra-lightweight gaming mouse with a high-precision optical sensor. Designed for competitive gaming performance.",
       "price": 79.99,
-      "imageUrl": "https://picsum.photos/seed/sw8/600/400",
-      "imageHint": "gaming mouse",
+      "imageUrls": [
+        {
+          "url": "https://picsum.photos/seed/sw8/600/400",
+          "hint": "gaming mouse"
+        }
+      ],
       "category": "Computers"
     }
   ]
