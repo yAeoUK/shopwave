@@ -22,10 +22,12 @@ import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { Button } from './ui/button';
 import { Logo } from './logo';
 import { ScrollArea } from './ui/scroll-area';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export function NavMenu() {
   const { products, isLoading } = useProducts();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const isMobile = useIsMobile();
 
   const categories = useMemo(() => {
     const categorySet = new Set(products.map(p => p.category));
@@ -61,7 +63,7 @@ export function NavMenu() {
   ListItem.displayName = 'ListItem';
 
   // Mobile Menu
-  if (typeof window !== 'undefined' && window.innerWidth < 768) {
+  if (isMobile) {
     return (
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetTrigger asChild>
