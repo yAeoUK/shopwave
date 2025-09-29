@@ -40,6 +40,7 @@ const formSchema = z.object({
   description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
   price: z.coerce.number().min(0.01, { message: 'Price must be greater than 0.' }),
   category: z.string().min(2, { message: 'Category is required.' }),
+  subcategory: z.string().min(2, { message: 'Subcategory is required.' }),
   imageUrls: z.array(z.object({
     url: z.string().url({ message: 'Please enter a valid image URL.' }),
     hint: z.string().min(2, { message: 'Image hint is required.' }),
@@ -69,6 +70,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
       description: '',
       price: 0,
       category: '',
+      subcategory: '',
       imageUrls: [{ url: 'https://picsum.photos/seed/new/600/400', hint: 'new product' }],
     },
   });
@@ -85,6 +87,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
             description: '',
             price: 0,
             category: '',
+            subcategory: '',
             imageUrls: [{ url: 'https://picsum.photos/seed/new/600/400', hint: 'new product' }],
         });
         setIsAddingNewCategory(false);
@@ -144,8 +147,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                   </FormItem>
                 )}
               />
-               <div className="grid grid-cols-2 gap-4">
-                <FormField
+              <FormField
                     control={form.control}
                     name="price"
                     render={({ field }) => (
@@ -156,6 +158,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     </FormItem>
                     )}
                 />
+               <div className="grid grid-cols-2 gap-4">
                  <FormField
                     control={form.control}
                     name="category"
@@ -183,6 +186,17 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                             </SelectContent>
                           </Select>
                         )}
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="subcategory"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Subcategory</FormLabel>
+                        <FormControl><Input placeholder="e.g. Laptops" {...field} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )}

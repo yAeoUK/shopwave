@@ -19,7 +19,8 @@
           "hint": "person wearing headphones"
         }
       ],
-      "category": "Electronics"
+      "category": "Electronics",
+      "subcategory": "Audio"
     },
     {
       "id": "2",
@@ -40,7 +41,8 @@
           "hint": "wrist with smartwatch"
         }
       ],
-      "category": "Electronics"
+      "category": "Electronics",
+      "subcategory": "Wearables"
     },
     {
       "id": "3",
@@ -53,7 +55,8 @@
           "hint": "mechanical keyboard"
         }
       ],
-      "category": "Computers"
+      "category": "Computers",
+      "subcategory": "Peripherals"
     },
     {
       "id": "4",
@@ -70,7 +73,8 @@
           "hint": "backpack open"
         }
       ],
-      "category": "Accessories"
+      "category": "Accessories",
+      "subcategory": "Bags"
     },
     {
       "id": "5",
@@ -83,7 +87,8 @@
           "hint": "yoga mat"
         }
       ],
-      "category": "Sports"
+      "category": "Sports",
+      "subcategory": "Yoga"
     },
     {
       "id": "6",
@@ -96,7 +101,8 @@
           "hint": "coffee set"
         }
       ],
-      "category": "Home"
+      "category": "Home",
+      "subcategory": "Kitchen"
     },
     {
       "id": "7",
@@ -109,7 +115,8 @@
           "hint": "smart garden"
         }
       ],
-      "category": "Home"
+      "category": "Home",
+      "subcategory": "Gardening"
     },
     {
       "id": "8",
@@ -122,7 +129,8 @@
           "hint": "gaming mouse"
         }
       ],
-      "category": "Computers"
+      "category": "Computers",
+      "subcategory": "Peripherals"
     }
   ]
 }

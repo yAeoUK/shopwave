@@ -23,6 +23,7 @@ import { Button } from './ui/button';
 import { Logo } from './logo';
 import { ScrollArea } from './ui/scroll-area';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 
 export function NavMenu() {
   const { products, isLoading } = useProducts();
@@ -30,8 +31,17 @@ export function NavMenu() {
   const isMobile = useIsMobile();
 
   const categories = useMemo(() => {
-    const categorySet = new Set(products.map(p => p.category));
-    return Array.from(categorySet);
+    const categoryMap = new Map<string, Set<string>>();
+    products.forEach(p => {
+        if (!categoryMap.has(p.category)) {
+            categoryMap.set(p.category, new Set());
+        }
+        categoryMap.get(p.category)!.add(p.subcategory);
+    });
+    return Array.from(categoryMap.entries()).map(([category, subcategories]) => ({
+        name: category,
+        subcategories: Array.from(subcategories),
+    }));
   }, [products]);
 
   const featuredProducts = useMemo(() => {
@@ -82,20 +92,39 @@ export function NavMenu() {
           </div>
           <ScrollArea className="h-[calc(100%-4rem)]">
             <div className="p-6">
-              <h3 className="font-semibold mb-4">Categories</h3>
-              <ul className="space-y-2">
-                {categories.map(category => (
-                  <li key={category}>
-                    <Link
-                      href={`/shopwave/category/${encodeURIComponent(category)}`}
-                      className="block py-2 text-muted-foreground hover:text-foreground"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      {category}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                <Accordion type="multiple" className="w-full">
+                    {categories.map(category => (
+                        <AccordionItem value={category.name} key={category.name}>
+                            <AccordionTrigger className='hover:no-underline'>
+                               <Link
+                                  href={`/shopwave/category/${encodeURIComponent(category.name)}`}
+                                  className="block py-2 text-foreground font-semibold"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setMobileMenuOpen(false);
+                                  }}
+                                >
+                                  {category.name}
+                                </Link>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                <ul className="space-y-2 pl-4">
+                                {category.subcategories.map(subcategory => (
+                                  <li key={subcategory}>
+                                    <Link
+                                      href={`/shopwave/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
+                                      className="block py-2 text-muted-foreground hover:text-foreground"
+                                      onClick={() => setMobileMenuOpen(false)}
+                                    >
+                                      {subcategory}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
+                </Accordion>
             </div>
           </ScrollArea>
         </SheetContent>
@@ -114,13 +143,27 @@ export function NavMenu() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Categories</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
+            <ul className="grid w-[600px] gap-3 p-4 md:grid-cols-3">
               {categories.map(category => (
-                <ListItem
-                  key={category}
-                  title={category}
-                  href={`/shopwave/category/${encodeURIComponent(category)}`}
-                />
+                <li key={category.name} className="row-span-3">
+                    <NavigationMenuLink asChild>
+                        <Link
+                            href={`/shopwave/category/${encodeURIComponent(category.name)}`}
+                            className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-muted/50 to-muted p-6 no-underline outline-none focus:shadow-md font-bold"
+                        >
+                            {category.name}
+                        </Link>
+                    </NavigationMenuLink>
+                    <ul className='mt-2'>
+                        {category.subcategories.map(subcategory => (
+                           <ListItem
+                            key={subcategory}
+                            title={subcategory}
+                            href={`/shopwave/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
+                          />
+                        ))}
+                    </ul>
+                </li>
               ))}
             </ul>
           </NavigationMenuContent>

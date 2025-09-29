@@ -3,7 +3,7 @@
 import { ProductCard } from '@/components/product-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProducts } from '@/contexts/product-context';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo } from 'react';
 
 function CategoryProductGridSkeleton() {
@@ -29,27 +29,39 @@ function CategoryProductGridSkeleton() {
 function CategoryProductGrid() {
   const { products, isLoading } = useProducts();
   const params = useParams();
+  const searchParams = useSearchParams();
+  const subcategory = searchParams.get('subcategory');
+
   const categoryName = useMemo(() => {
     const name = params.name as string;
     return decodeURIComponent(name);
   }, [params.name]);
 
   const categoryProducts = useMemo(() => {
-    return products.filter(p => p.category.toLowerCase() === categoryName.toLowerCase());
-  }, [products, categoryName]);
+    let filteredProducts = products.filter(p => p.category.toLowerCase() === categoryName.toLowerCase());
+    if (subcategory) {
+        filteredProducts = filteredProducts.filter(p => p.subcategory.toLowerCase() === subcategory.toLowerCase());
+    }
+    return filteredProducts;
+  }, [products, categoryName, subcategory]);
 
   if (isLoading) {
     return <CategoryProductGridSkeleton />;
   }
+  
+  const pageTitle = subcategory ? `${categoryName} - ${subcategory}` : categoryName;
+  const pageDescription = subcategory 
+    ? `Browse our collection of ${subcategory.toLowerCase()} in ${categoryName.toLowerCase()}.`
+    : `Browse our collection of ${categoryName.toLowerCase()}.`;
 
   return (
     <div>
         <div className="mb-8 text-center">
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-                {categoryName}
+                {pageTitle}
             </h1>
             <p className="mt-3 max-w-2xl mx-auto text-lg text-muted-foreground">
-                Browse our collection of {categoryName.toLowerCase()}.
+                {pageDescription}
             </p>
         </div>
         {categoryProducts.length > 0 ? (
