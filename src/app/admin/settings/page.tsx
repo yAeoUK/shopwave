@@ -21,9 +21,11 @@ import { Textarea } from '@/components/ui/textarea';
 const settingsFormSchema = z.object({
   storeName: z.string().min(2, { message: 'Store name must be at least 2 characters.' }),
   storeDescription: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
+  storeIconUrl: z.string().url().or(z.literal('')),
   contactEmail: z.string().email({ message: 'Please enter a valid email.' }),
   contactPhone: z.string().min(10, { message: 'Phone number must be at least 10 digits.' }),
   address: z.string().min(10, { message: 'Address is required.' }),
+  googleMapsLink: z.string().url({ message: 'Please enter a valid Google Maps URL.' }).or(z.literal('')),
   social: z.object({
     twitter: z.string().url().or(z.literal('')),
     facebook: z.string().url().or(z.literal('')),
@@ -82,6 +84,17 @@ export default function AdminSettingsPage() {
                             </FormItem>
                         )}
                     />
+                     <FormField
+                        control={form.control}
+                        name="storeIconUrl"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Store Icon URL</FormLabel>
+                                <FormControl><Input placeholder="https://example.com/icon.png" {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                     
                     <h3 className="text-lg font-medium border-t pt-6">Contact Information</h3>
                     <FormField
@@ -113,6 +126,17 @@ export default function AdminSettingsPage() {
                             <FormItem>
                                 <FormLabel>Store Address</FormLabel>
                                 <FormControl><Input {...field} /></FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="googleMapsLink"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Google Maps Link</FormLabel>
+                                <FormControl><Input placeholder="https://maps.google.com/..." {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}

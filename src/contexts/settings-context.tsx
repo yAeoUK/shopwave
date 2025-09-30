@@ -6,6 +6,8 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 export type StoreSettings = {
     storeName: string;
     storeDescription: string;
+    storeIconUrl: string;
+    googleMapsLink: string;
     contactEmail: string;
     contactPhone: string;
     address: string;
@@ -25,6 +27,8 @@ interface SettingsContextType {
 const defaultSettings: StoreSettings = {
     storeName: "ShopWave",
     storeDescription: "A taste of excellence, delivered to your door. Explore our menu and place your order.",
+    storeIconUrl: "",
+    googleMapsLink: "https://maps.google.com",
     contactEmail: "contact@shopwave.com",
     contactPhone: "+1 (234) 567-890",
     address: "123 Main St, Anytown, USA",

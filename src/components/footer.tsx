@@ -88,7 +88,7 @@ function FooterContent() {
                 </a>
             </li>
             <li>
-                <a href={`https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary transition-colors">
+                <a href={settings.googleMapsLink || `https://maps.google.com/?q=${encodeURIComponent(settings.address)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-primary transition-colors">
                 <MapPin size={16} />
                 <span>{settings.address}</span>
                 </a>
