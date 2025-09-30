@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { User } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 
@@ -9,7 +9,7 @@ interface AuthContextType {
   login: (email: string) => void;
   logout: () => void;
   register: (name: string, email: string) => void;
-  isAuthenticated: boolean;
+  isAuthenticated: boolean | undefined;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -30,35 +30,48 @@ const regularUser: User = {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | undefined>(undefined);
   const router = useRouter();
 
+  useEffect(() => {
+    // This simulates checking a token from local storage on mount
+    const timer = setTimeout(() => {
+        // For demo, we just assume they are not logged in initially
+        // In a real app, you'd verify a token here.
+        setIsAuthenticated(!!user);
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [user]);
+
   const login = (email: string) => {
-    // Mock login logic
     if (email.toLowerCase() === adminUser.email) {
       setUser(adminUser);
+      setIsAuthenticated(true);
+      router.push('/admin');
     } else {
       setUser({ ...regularUser, email, name: email.split('@')[0] });
+      setIsAuthenticated(true);
+      router.push('/shopwave');
     }
-    router.push('/shopwave');
   };
 
   const logout = () => {
     setUser(null);
+    setIsAuthenticated(false);
     router.push('/shopwave');
   };
 
   const register = (name: string, email: string) => {
-    // Mock registration logic
      setUser({
       id: Math.random().toString(36).substring(7),
       name,
       email,
       isAdmin: false,
     });
+    setIsAuthenticated(true);
     router.push('/shopwave');
   };
 
-  const isAuthenticated = !!user;
 
   return (
     <AuthContext.Provider value={{ user, login, logout, register, isAuthenticated }}>

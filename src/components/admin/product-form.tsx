@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import type { Product } from '@/lib/types';
+import type { Product, Category } from '@/lib/types';
 import { useProducts } from '@/contexts/product-context';
 import {
   Select,
@@ -34,13 +34,14 @@ import {
 } from '@/components/ui/select';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { getAllCategories } from '@/lib/categories';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
   description: z.string().min(10, { message: 'Description must be at least 10 characters.' }),
   price: z.coerce.number().min(0.01, { message: 'Price must be greater than 0.' }),
-  category: z.string().min(2, { message: 'Category is required.' }),
-  subcategory: z.string().min(2, { message: 'Subcategory is required.' }),
+  category: z.string().min(1, { message: 'Category is required.' }),
+  subcategory: z.string().min(1, { message: 'Subcategory is required.' }),
   imageUrls: z.array(z.object({
     url: z.string().url({ message: 'Please enter a valid image URL.' }),
     hint: z.string().min(2, { message: 'Image hint is required.' }),
@@ -54,14 +55,24 @@ interface ProductFormProps {
 }
 
 export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
-  const { addProduct, updateProduct, products } = useProducts();
+  const { addProduct, updateProduct } = useProducts();
   const isEditing = !!product;
-  const [isAddingNewCategory, setIsAddingNewCategory] = React.useState(false);
+  
+  const [categories, setCategories] = React.useState<Category[]>([]);
+  const [selectedCategory, setSelectedCategory] = React.useState<string | undefined>(product?.category);
 
-  const categories = React.useMemo(() => {
-    const categorySet = new Set(products.map(p => p.category));
-    return Array.from(categorySet);
-  }, [products]);
+  React.useEffect(() => {
+    async function fetchCategories() {
+      const allCategories = await getAllCategories();
+      setCategories(allCategories);
+    }
+    fetchCategories();
+  }, []);
+
+  const subcategories = React.useMemo(() => {
+    const category = categories.find(c => c.name === selectedCategory);
+    return category ? category.subcategories : [];
+  }, [selectedCategory, categories]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -82,30 +93,31 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
   
   React.useEffect(() => {
     if (isOpen) {
-        form.reset(isEditing ? product : {
-            name: '',
-            description: '',
-            price: 0,
-            category: '',
-            subcategory: '',
-            imageUrls: [{ url: 'https://picsum.photos/seed/new/600/400', hint: 'new product' }],
-        });
-        setIsAddingNewCategory(false);
+        if (isEditing && product) {
+          form.reset(product);
+          setSelectedCategory(product.category);
+        } else {
+          form.reset({
+              name: '',
+              description: '',
+              price: 0,
+              category: '',
+              subcategory: '',
+              imageUrls: [{ url: 'https://picsum.photos/seed/new/600/400', hint: 'new product' }],
+          });
+          setSelectedCategory(undefined);
+        }
     }
   }, [isOpen, product, isEditing, form]);
 
   const handleCategoryChange = (value: string) => {
-    if (value === 'add-new') {
-      setIsAddingNewCategory(true);
-      form.setValue('category', '');
-    } else {
-      setIsAddingNewCategory(false);
-      form.setValue('category', value);
-    }
+    setSelectedCategory(value);
+    form.setValue('category', value);
+    form.setValue('subcategory', ''); // Reset subcategory when category changes
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (isEditing) {
+    if (isEditing && product) {
       await updateProduct(product.id, values);
     } else {
       await addProduct(values);
@@ -165,11 +177,6 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Category</FormLabel>
-                        {isAddingNewCategory ? (
-                          <FormControl>
-                            <Input placeholder="New category name" {...field} autoFocus />
-                          </FormControl>
-                        ) : (
                           <Select onValueChange={handleCategoryChange} defaultValue={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -178,14 +185,10 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                             </FormControl>
                             <SelectContent>
                               {categories.map(cat => (
-                                <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                                <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
                               ))}
-                              <SelectItem value="add-new">
-                                <span className='text-primary'>+ Add New Category</span>
-                              </SelectItem>
                             </SelectContent>
                           </Select>
-                        )}
                         <FormMessage />
                       </FormItem>
                     )}
@@ -196,7 +199,18 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Subcategory</FormLabel>
-                        <FormControl><Input placeholder="e.g. Laptops" {...field} /></FormControl>
+                          <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
+                              <FormControl>
+                                  <SelectTrigger>
+                                      <SelectValue placeholder="Select subcategory" />
+                                  </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                  {subcategories.map(sub => (
+                                      <SelectItem key={sub.id} value={sub.name}>{sub.name}</SelectItem>
+                                  ))}
+                              </SelectContent>
+                          </Select>
                         <FormMessage />
                       </FormItem>
                     )}

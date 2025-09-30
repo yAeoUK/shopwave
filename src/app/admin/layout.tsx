@@ -4,45 +4,42 @@ import { useAuth } from "@/contexts/auth-context";
 import { useRouter } from "next/navigation";
 import { useEffect, ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AdminSidebar } from "@/components/admin/admin-sidebar";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    // If auth state is resolved and user is not an admin, redirect.
-    if (isAuthenticated && !user?.isAdmin) {
+    if (isAuthenticated === false) { // Explicitly check for false
+      router.replace('/login');
+    } else if (isAuthenticated === true && !user?.isAdmin) {
       router.replace('/');
     }
   }, [user, isAuthenticated, router]);
   
-  // If not authenticated, we'll also redirect. 
-  // We need to wait for client-side auth check.
-  useEffect(() => {
-    // This handles the case where someone directly navigates to /admin
-    // and isn't logged in at all.
-    const timer = setTimeout(() => {
-      if (!isAuthenticated) {
-        router.replace('/login');
-      }
-    }, 500); // Give auth context some time to load
-    return () => clearTimeout(timer);
-  }, [isAuthenticated, router]);
 
-
-  // While checking, or if user is admin, show children.
-  // The skeleton provides a better UX than a blank screen during check.
-  if (!user || !user.isAdmin) {
+  // While checking auth state, show a loading skeleton.
+  if (isAuthenticated === undefined || !user?.isAdmin) {
     return (
-       <div className="w-full h-[calc(100vh-8rem)] p-8">
-            <div className="space-y-4">
-                <Skeleton className="h-12 w-1/4" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-64 w-full" />
+       <div className="w-full h-screen flex items-center justify-center">
+         <div className="flex items-center space-x-4">
+            <Skeleton className="h-12 w-12 rounded-full" />
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-[250px]" />
+                <Skeleton className="h-4 w-[200px]" />
             </div>
+         </div>
        </div>
     );
   }
 
-  return <>{children}</>;
+  return (
+    <div className="flex min-h-screen">
+      <AdminSidebar />
+      <main className="flex-1 p-8 bg-muted/40">
+        {children}
+      </main>
+    </div>
+  );
 }
