@@ -98,7 +98,7 @@ export default function LandingPage() {
                 <CardHeader>
                   <CardTitle>Monthly</CardTitle>
                   <CardDescription>Perfect for getting started and testing the waters.</CardDescription>
-                  <div className="text-4xl font-bold pt-4">$10<span className="text-xl font-normal text-muted-foreground">/month</span></div>
+                  <div className="text-4xl font-bold pt-4">$15<span className="text-xl font-normal text-muted-foreground">/month</span></div>
                 </CardHeader>
                 <CardContent>
                 </CardContent>
@@ -106,11 +106,11 @@ export default function LandingPage() {
 
               {/* 3-Month Plan */}
               <Card className="border-primary shadow-lg relative">
-                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2">Save ~17%</Badge>
+                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2">Save over 10%</Badge>
                 <CardHeader>
                   <CardTitle>3 Months</CardTitle>
                   <CardDescription>A great balance of commitment and savings.</CardDescription>
-                  <div className="text-4xl font-bold pt-4">$25<span className="text-xl font-normal text-muted-foreground">/quarter</span></div>
+                  <div className="text-4xl font-bold pt-4">$40<span className="text-xl font-normal text-muted-foreground">/quarter</span></div>
                 </CardHeader>
                 <CardContent>
                 </CardContent>
@@ -122,7 +122,7 @@ export default function LandingPage() {
                 <CardHeader>
                   <CardTitle>Yearly</CardTitle>
                   <CardDescription>Maximize your savings with our annual plan.</CardDescription>
-                  <div className="text-4xl font-bold pt-4">$90<span className="text-xl font-normal text-muted-foreground">/year</span></div>
+                  <div className="text-4xl font-bold pt-4">$135<span className="text-xl font-normal text-muted-foreground">/year</span></div>
                 </CardHeader>
                 <CardContent>
                 </CardContent>
