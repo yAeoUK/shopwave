@@ -66,8 +66,10 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
       const allCategories = await getAllCategories();
       setCategories(allCategories);
     }
-    fetchCategories();
-  }, []);
+    if (isOpen) {
+        fetchCategories();
+    }
+  }, [isOpen]);
 
   const subcategories = React.useMemo(() => {
     const category = categories.find(c => c.name === selectedCategory);
@@ -177,7 +179,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Category</FormLabel>
-                          <Select onValueChange={handleCategoryChange} defaultValue={field.value}>
+                          <Select onValueChange={handleCategoryChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select a category" />
@@ -199,7 +201,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Subcategory</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!selectedCategory}>
+                          <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
                               <FormControl>
                                   <SelectTrigger>
                                       <SelectValue placeholder="Select subcategory" />
