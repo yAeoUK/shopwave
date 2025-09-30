@@ -7,6 +7,7 @@ import { CartProvider } from '@/contexts/cart-context';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Toaster } from '@/components/ui/toaster';
+import { SettingsProvider } from '@/contexts/settings-context';
 
 export const metadata: Metadata = {
   title: 'ShopWave - Modern E-Commerce',
@@ -26,16 +27,18 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased flex flex-col min-h-screen', 'bg-background')}>
-        <AuthProvider>
-          <ProductProvider>
-            <CartProvider>
-              <Header />
-              <main className="flex-1">{children}</main>
-              <Footer />
-              <Toaster />
-            </CartProvider>
-          </ProductProvider>
-        </AuthProvider>
+        <SettingsProvider>
+          <AuthProvider>
+            <ProductProvider>
+              <CartProvider>
+                <Header />
+                <main className="flex-1">{children}</main>
+                <Footer />
+                <Toaster />
+              </CartProvider>
+            </ProductProvider>
+          </AuthProvider>
+        </SettingsProvider>
       </body>
     </html>
   );
