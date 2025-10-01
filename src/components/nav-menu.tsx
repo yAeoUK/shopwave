@@ -143,27 +143,13 @@ export function NavMenu() {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Categories</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul className="grid w-[600px] gap-3 p-4 md:grid-cols-3">
+            <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
               {categories.map(category => (
-                <li key={category.name} className="row-span-3">
-                    <NavigationMenuLink asChild>
-                        <Link
-                            href={`/store/category/${encodeURIComponent(category.name)}`}
-                            className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-muted/50 to-muted p-6 no-underline outline-none focus:shadow-md font-bold"
-                        >
-                            {category.name}
-                        </Link>
-                    </NavigationMenuLink>
-                    <ul className='mt-2'>
-                        {category.subcategories.map(subcategory => (
-                           <ListItem
-                            key={subcategory}
-                            title={subcategory}
-                            href={`/store/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
-                          />
-                        ))}
-                    </ul>
-                </li>
+                <ListItem
+                  key={category.name}
+                  title={category.name}
+                  href={`/store/category/${encodeURIComponent(category.name)}`}
+                />
               ))}
             </ul>
           </NavigationMenuContent>
