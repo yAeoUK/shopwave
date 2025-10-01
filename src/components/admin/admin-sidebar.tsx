@@ -45,11 +45,11 @@ export function AdminSidebar() {
           })}
         </nav>
       </div>
-      <div className="mt-auto hidden space-y-4 p-4 md:block">
+      <div className="mt-auto space-y-4 p-4">
         <Separator />
         <div className="flex items-center gap-4">
           <UserNav />
-          <div className="text-sm">
+          <div className="hidden text-sm md:block">
             <p className="font-semibold">{user?.name}</p>
             <p className="text-muted-foreground">{user?.email}</p>
           </div>

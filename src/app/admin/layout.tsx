@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { cn } from "@/lib/utils";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAuthenticated } = useAuth();
@@ -41,7 +42,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen">
-      <AdminSidebar />
+      <div className={cn("hidden md:block")}>
+        <AdminSidebar />
+      </div>
       <main className="flex-1 p-8 bg-muted/40">
         {children}
       </main>
