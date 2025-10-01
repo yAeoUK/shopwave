@@ -23,6 +23,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from '@/contexts/language-context';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -38,6 +39,8 @@ interface RequestDemoDialogProps {
 
 export function RequestDemoDialog({ open, onOpenChange }: RequestDemoDialogProps) {
   const { toast } = useToast();
+  const { t } = useTranslation();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -52,8 +55,8 @@ export function RequestDemoDialog({ open, onOpenChange }: RequestDemoDialogProps
     // Here you would typically send the data to your backend
     console.log('Demo request submitted:', values);
     toast({
-      title: 'Request Sent!',
-      description: 'Thank you for your interest. We will get back to you shortly.',
+      title: t('demo_dialog.request_sent'),
+      description: t('demo_dialog.request_sent_desc'),
     });
     onOpenChange(false);
     form.reset();
@@ -63,9 +66,9 @@ export function RequestDemoDialog({ open, onOpenChange }: RequestDemoDialogProps
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Request a Demo</DialogTitle>
+          <DialogTitle>{t('demo_dialog.title')}</DialogTitle>
           <DialogDescription>
-            Fill out the form below and one of our team members will get back to you to schedule a demo.
+            {t('demo_dialog.description')}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4">
@@ -76,8 +79,8 @@ export function RequestDemoDialog({ open, onOpenChange }: RequestDemoDialogProps
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl><Input placeholder="Your Name" {...field} /></FormControl>
+                    <FormLabel>{t('demo_dialog.name')}</FormLabel>
+                    <FormControl><Input placeholder={t('demo_dialog.your_name')} {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -87,8 +90,8 @@ export function RequestDemoDialog({ open, onOpenChange }: RequestDemoDialogProps
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl><Input placeholder="you@example.com" {...field} /></FormControl>
+                    <FormLabel>{t('demo_dialog.email')}</FormLabel>
+                    <FormControl><Input placeholder={t('demo_dialog.your_email')} {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -98,8 +101,8 @@ export function RequestDemoDialog({ open, onOpenChange }: RequestDemoDialogProps
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Phone Number (Optional)</FormLabel>
-                    <FormControl><Input placeholder="(123) 456-7890" {...field} /></FormControl>
+                    <FormLabel>{t('demo_dialog.phone')}</FormLabel>
+                    <FormControl><Input placeholder={t('demo_dialog.phone_placeholder')} {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -109,16 +112,16 @@ export function RequestDemoDialog({ open, onOpenChange }: RequestDemoDialogProps
                 name="message"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Message</FormLabel>
-                    <FormControl><Textarea placeholder="Tell us a bit about your business and what you're looking for." {...field} /></FormControl>
+                    <FormLabel>{t('demo_dialog.message')}</FormLabel>
+                    <FormControl><Textarea placeholder={t('demo_dialog.message_placeholder')} {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('demo_dialog.cancel')}</Button>
                 <Button type="submit">
-                    {form.formState.isSubmitting ? 'Submitting...' : 'Submit Request'}
+                    {form.formState.isSubmitting ? t('demo_dialog.submitting') : t('demo_dialog.submit')}
                 </Button>
               </DialogFooter>
             </form>

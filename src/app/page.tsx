@@ -9,10 +9,12 @@ import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { useSettings } from '@/contexts/settings-context';
 import { slugify } from '@/lib/utils';
+import { useTranslation } from '@/contexts/language-context';
 
 export default function LandingPage() {
   const [isDemoDialogOpen, setIsDemoDialogOpen] = useState(false);
   const { settings } = useSettings();
+  const { t } = useTranslation();
   const storeUrl = `/${slugify(settings.storeName)}`;
 
   return (
@@ -23,17 +25,17 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center">
               <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                Your Online Store, Effortlessly Launched
+                {t('saas.hero_title')}
               </h1>
               <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                ShopWave provides small businesses with a powerful, easy-to-use platform to create a beautiful online presence and start selling in minutes.
+                {t('saas.hero_subtitle')}
               </p>
               <div className="flex flex-col gap-2 min-[400px]:flex-row">
                 <Button size="lg" onClick={() => setIsDemoDialogOpen(true)}>
-                  Request a Demo
+                  {t('saas.request_demo')}
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <Link href={storeUrl}>View Live Demo</Link>
+                  <Link href={storeUrl}>{t('saas.view_live_demo')}</Link>
                 </Button>
               </div>
             </div>
@@ -45,10 +47,10 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
               <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Key Features</div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Everything You Need to Succeed</h2>
+                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">{t('saas.key_features')}</div>
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">{t('saas.features_title')}</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  From stunning product displays to a seamless checkout experience, we've got you covered.
+                  {t('saas.features_subtitle')}
                 </p>
               </div>
             </div>
@@ -57,27 +59,27 @@ export default function LandingPage() {
                  <div className="bg-primary text-primary-foreground rounded-full p-3 justify-self-center">
                     <Info className="h-6 w-6" />
                 </div>
-                <h3 className="text-lg font-bold">Detailed Product Showcase</h3>
+                <h3 className="text-lg font-bold">{t('saas.feature_1_title')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Beautifully display your products with rich details, descriptions, and high-quality images that captivate customers.
+                  {t('saas.feature_1_desc')}
                 </p>
               </div>
               <div className="grid gap-1 text-center">
                  <div className="bg-primary text-primary-foreground rounded-full p-3 justify-self-center">
                     <ShoppingCart className="h-6 w-6" />
                 </div>
-                <h3 className="text-lg font-bold">Seamless Cart & Checkout</h3>
+                <h3 className="text-lg font-bold">{t('saas.feature_2_title')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  An intuitive shopping cart and a streamlined checkout process to convert visitors into loyal customers.
+                  {t('saas.feature_2_desc')}
                 </p>
               </div>
               <div className="grid gap-1 text-center">
                 <div className="bg-primary text-primary-foreground rounded-full p-3 justify-self-center">
                     <RefreshCw className="h-6 w-6" />
                 </div>
-                <h3 className="text-lg font-bold">Always Up-to-Date</h3>
+                <h3 className="text-lg font-bold">{t('saas.feature_3_title')}</h3>
                 <p className="text-sm text-muted-foreground">
-                  Manage your inventory, update product information, and see your changes live instantly. No delays, no hassle.
+                  {t('saas.feature_3_desc')}
                 </p>
               </div>
             </div>
@@ -89,10 +91,10 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
               <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Pricing</div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Simple, Transparent Pricing</h2>
+                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">{t('saas.pricing')}</div>
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">{t('saas.pricing_title')}</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Choose the plan that's right for your business. No hidden fees, ever.
+                  {t('saas.pricing_subtitle')}
                 </p>
               </div>
             </div>
@@ -101,9 +103,9 @@ export default function LandingPage() {
               {/* Monthly Plan */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Monthly</CardTitle>
-                  <CardDescription>Perfect for getting started and testing the waters.</CardDescription>
-                  <div className="text-4xl font-bold pt-4">$15<span className="text-xl font-normal text-muted-foreground">/month</span></div>
+                  <CardTitle>{t('saas.monthly_plan')}</CardTitle>
+                  <CardDescription>{t('saas.monthly_desc')}</CardDescription>
+                  <div className="text-4xl font-bold pt-4">{t('saas.monthly_price')}</div>
                 </CardHeader>
                 <CardContent>
                 </CardContent>
@@ -111,11 +113,11 @@ export default function LandingPage() {
 
               {/* 3-Month Plan */}
               <Card className="border-primary shadow-lg relative">
-                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2">Save over 10%</Badge>
+                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2">{t('saas.save_10')}</Badge>
                 <CardHeader>
-                  <CardTitle>3 Months</CardTitle>
-                  <CardDescription>A great balance of commitment and savings.</CardDescription>
-                  <div className="text-4xl font-bold pt-4">$40<span className="text-xl font-normal text-muted-foreground">/quarter</span></div>
+                  <CardTitle>{t('saas.quarterly_plan')}</CardTitle>
+                  <CardDescription>{t('saas.quarterly_desc')}</CardDescription>
+                  <div className="text-4xl font-bold pt-4">{t('saas.quarterly_price')}</div>
                 </CardHeader>
                 <CardContent>
                 </CardContent>
@@ -123,11 +125,11 @@ export default function LandingPage() {
 
               {/* Yearly Plan */}
               <Card className="relative">
-                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2">Save 25%</Badge>
+                <Badge variant="secondary" className="absolute -top-3 left-1/2 -translate-x-1/2">{t('saas.save_25')}</Badge>
                 <CardHeader>
-                  <CardTitle>Yearly</CardTitle>
-                  <CardDescription>Maximize your savings with our annual plan.</CardDescription>
-                  <div className="text-4xl font-bold pt-4">$135<span className="text-xl font-normal text-muted-foreground">/year</span></div>
+                  <CardTitle>{t('saas.yearly_plan')}</CardTitle>
+                  <CardDescription>{t('saas.yearly_desc')}</CardDescription>
+                  <div className="text-4xl font-bold pt-4">{t('saas.yearly_price')}</div>
                 </CardHeader>
                 <CardContent>
                 </CardContent>
@@ -140,12 +142,12 @@ export default function LandingPage() {
         <section className="w-full py-20 md:py-24 lg:py-32">
             <div className="container px-4 md:px-6">
                 <div className="flex flex-col items-center space-y-4 text-center">
-                    <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">Ready to Grow Your Business?</h2>
+                    <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">{t('saas.cta_title')}</h2>
                     <p className="max-w-2xl text-muted-foreground md:text-xl">
-                        Let us show you how ShopWave can transform your online presence. Get in touch for a personalized demo.
+                        {t('saas.cta_subtitle')}
                     </p>
                     <Button size="lg" className="mt-4" onClick={() => setIsDemoDialogOpen(true)}>
-                        Request a Demo Today
+                        {t('saas.request_demo_today')}
                     </Button>
                 </div>
             </div>

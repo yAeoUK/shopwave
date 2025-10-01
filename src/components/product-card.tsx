@@ -9,6 +9,7 @@ import type { Product } from '@/lib/types';
 import { ShoppingCart } from 'lucide-react';
 import { cn, slugify } from '@/lib/utils';
 import { useParams } from 'next/navigation';
+import { useTranslation } from '@/contexts/language-context';
 
 interface ProductCardProps {
   product: Product;
@@ -18,6 +19,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, variant = 'default', className }: ProductCardProps) {
   const { addToCart } = useCart();
+  const { t } = useTranslation();
   const firstImage = product.imageUrls[0];
   const params = useParams();
   const storeName = params.store_name as string;
@@ -86,7 +88,7 @@ export function ProductCard({ product, variant = 'default', className }: Product
       <CardFooter className="flex items-center justify-between p-4 pt-0">
         <p className="text-lg font-semibold">${product.price.toFixed(2)}</p>
         <Button onClick={handleAddToCart}>
-          <ShoppingCart className="mr-2 h-4 w-4" /> Add to Cart
+          <ShoppingCart className="mr-2 h-4 w-4" /> {t('store.add_to_cart')}
         </Button>
       </CardFooter>
     </Card>

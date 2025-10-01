@@ -6,14 +6,22 @@ import { usePathname } from 'next/navigation';
 import { NavMenu } from './nav-menu';
 import { AdminSidebar } from './admin/admin-sidebar';
 import { Button } from './ui/button';
-import { PanelLeft } from 'lucide-react';
+import { PanelLeft, Languages } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { UserNav } from './auth/user-nav';
 import { useState } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useLanguage } from '@/contexts/language-context';
 
 export function Header() {
   const pathname = usePathname();
   const [mobileAdminNavOpen, setMobileAdminNavOpen] = useState(false);
+  const { setLocale } = useLanguage();
 
   const isSaaSPage = pathname === '/';
   const isAdminPage = pathname.includes('/admin');
@@ -52,6 +60,22 @@ export function Header() {
         </div>
         <div className="flex flex-1 items-center justify-end space-x-4 md:flex-initial md:ml-4">
           <nav className="flex items-center space-x-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <Languages className="h-5 w-5" />
+                  <span className="sr-only">Change language</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setLocale('en')}>
+                  English
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLocale('ar')}>
+                  العربية
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             {!isSaaSPage && (
               <>
                 <CartDrawer />

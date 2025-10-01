@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useProducts } from '@/contexts/product-context';
 import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo } from 'react';
+import { useTranslation } from '@/contexts/language-context';
 
 function CategoryProductGridSkeleton() {
   return (
@@ -30,6 +31,7 @@ function CategoryProductGrid() {
   const { products, isLoading } = useProducts();
   const params = useParams();
   const searchParams = useSearchParams();
+  const { t } = useTranslation();
   const subcategory = searchParams.get('subcategory');
 
   const categoryName = useMemo(() => {
@@ -51,8 +53,8 @@ function CategoryProductGrid() {
   
   const pageTitle = subcategory ? `${categoryName} - ${subcategory}` : categoryName;
   const pageDescription = subcategory 
-    ? `Browse our collection of ${subcategory.toLowerCase()} in ${categoryName.toLowerCase()}.`
-    : `Browse our collection of ${categoryName.toLowerCase()}.`;
+    ? t('store.browse_subcategory_desc', { subcategory: subcategory, categoryName: categoryName })
+    : t('store.browse_category_desc', { categoryName: categoryName });
 
   return (
     <div>
@@ -72,8 +74,8 @@ function CategoryProductGrid() {
             </div>
         ) : (
             <div className="text-center py-16">
-                <h2 className="text-2xl font-semibold">No Products Found</h2>
-                <p className="text-muted-foreground mt-2">There are currently no products in this category.</p>
+                <h2 className="text-2xl font-semibold">{t('store.no_products_found')}</h2>
+                <p className="text-muted-foreground mt-2">{t('store.no_products_in_category')}</p>
             </div>
         )}
     </div>

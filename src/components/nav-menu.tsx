@@ -24,12 +24,14 @@ import { ScrollArea } from './ui/scroll-area';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { useParams } from 'next/navigation';
+import { useTranslation } from '@/contexts/language-context';
 
 export function NavMenu() {
   const { products, isLoading } = useProducts();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const isMobile = useIsMobile();
   const params = useParams();
+  const { t } = useTranslation();
   const storeName = params.store_name as string;
 
   const categories = useMemo(() => {
@@ -99,7 +101,7 @@ export function NavMenu() {
                     className="block py-2 text-foreground font-semibold"
                     onClick={() => setMobileMenuOpen(false)}
                     >
-                    Home
+                    {t('nav.home')}
                 </Link>
                 <Accordion type="multiple" className="w-full">
                     {categories.map(category => (
@@ -146,11 +148,11 @@ export function NavMenu() {
       <NavigationMenuList>
         <NavigationMenuItem>
             <Link href={`/${storeName}`} legacyBehavior passHref>
-                <NavigationMenuLink className={navigationMenuTriggerStyle()}>Home</NavigationMenuLink>
+                <NavigationMenuLink className={navigationMenuTriggerStyle()}>{t('nav.home')}</NavigationMenuLink>
             </Link>
         </NavigationMenuItem>
         <NavigationMenuItem>
-          <NavigationMenuTrigger>Categories</NavigationMenuTrigger>
+          <NavigationMenuTrigger>{t('nav.categories')}</NavigationMenuTrigger>
           <NavigationMenuContent>
             <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] ">
               {categories.map(category => (
@@ -164,10 +166,10 @@ export function NavMenu() {
           </NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem>
-          <NavigationMenuTrigger>Featured</NavigationMenuTrigger>
+          <NavigationMenuTrigger>{t('nav.featured')}</NavigationMenuTrigger>
           <NavigationMenuContent>
             <div className="p-4 md:w-[400px] lg:w-[500px]">
-              <h3 className="font-medium text-lg mb-4 px-2">Featured Products</h3>
+              <h3 className="font-medium text-lg mb-4 px-2">{t('store.featured_products')}</h3>
               {isLoading ? (
                 <div className="space-y-4">
                   <Skeleton className="h-24 w-full" />

@@ -17,17 +17,19 @@ import { ScrollArea } from './ui/scroll-area';
 import { ProductRecommendations } from './product-recommendations';
 import { useState } from 'react';
 import { ClientOnly } from './client-only';
+import { useTranslation } from '@/contexts/language-context';
 
 export function CartDrawer() {
   const { cartItems, cartCount, cartTotal } = useCart();
   const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <ClientOnly
         fallback={
             <Button variant="outline" size="icon" className="relative">
                 <ShoppingCart className="h-5 w-5" />
-                <span className="sr-only">Open shopping cart</span>
+                <span className="sr-only">{t('cart.open_cart')}</span>
             </Button>
         }
     >
@@ -40,12 +42,12 @@ export function CartDrawer() {
               {cartCount}
             </span>
           )}
-          <span className="sr-only">Open shopping cart</span>
+          <span className="sr-only">{t('cart.open_cart')}</span>
         </Button>
       </SheetTrigger>
       <SheetContent className="flex flex-col w-full sm:max-w-md">
         <SheetHeader className="pr-10">
-          <SheetTitle>Shopping Cart ({cartCount})</SheetTitle>
+          <SheetTitle>{t('cart.shopping_cart')} ({cartCount})</SheetTitle>
         </SheetHeader>
         {cartCount > 0 ? (
           <>
@@ -63,11 +65,11 @@ export function CartDrawer() {
             <SheetFooter className="mt-auto bg-background py-4 px-6 -mx-6 -mb-6 border-t">
                 <div className="w-full space-y-4">
                     <div className="flex justify-between font-semibold text-lg">
-                        <span>Subtotal</span>
+                        <span>{t('cart.subtotal')}</span>
                         <span>${cartTotal.toFixed(2)}</span>
                     </div>
                      <Button variant="outline" className="w-full" onClick={() => setOpen(false)}>
-                        Continue Shopping
+                        {t('cart.continue_shopping')}
                     </Button>
                 </div>
             </SheetFooter>
@@ -77,9 +79,9 @@ export function CartDrawer() {
             <div className="bg-muted rounded-full p-4">
               <ShoppingCart size={48} className="text-muted-foreground" />
             </div>
-            <h3 className="text-xl font-semibold">Your cart is empty</h3>
-            <p className="text-muted-foreground">Add some products to get started.</p>
-            <Button onClick={() => setOpen(false)}>Continue Shopping</Button>
+            <h3 className="text-xl font-semibold">{t('cart.your_cart_is_empty')}</h3>
+            <p className="text-muted-foreground">{t('cart.add_products_to_start')}</p>
+            <Button onClick={() => setOpen(false)}>{t('cart.continue_shopping')}</Button>
           </div>
         )}
       </SheetContent>

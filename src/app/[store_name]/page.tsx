@@ -11,6 +11,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useRouter, useParams } from 'next/navigation';
+import { useTranslation } from '@/contexts/language-context';
 
 function ProductGridSkeleton() {
   return (
@@ -62,6 +63,7 @@ function ProductGrid() {
   const router = useRouter();
   const params = useParams();
   const storeName = params.store_name as string;
+  const { t } = useTranslation();
 
   const featuredProducts = useMemo(() => products.slice(0, 4), [products]);
   const latestProducts = useMemo(() => products.slice(-4).reverse(), [products]);
@@ -88,7 +90,7 @@ function ProductGrid() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
             name="search"
-            placeholder="Search our entire collection..."
+            placeholder={t('store.search_placeholder')}
             className="pl-10 h-12 text-base"
         />
         <Button type="submit" className="sr-only">Search</Button>
@@ -96,7 +98,7 @@ function ProductGrid() {
 
       <div className="space-y-12">
           <section>
-              <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Featured Products</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">{t('store.featured_products')}</h2>
               <Carousel opts={{ align: "start", loop: true }} className="w-full">
                   <CarouselContent>
                       {featuredProducts.map(product => (
@@ -113,7 +115,7 @@ function ProductGrid() {
           </section>
 
           <section>
-              <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">Latest Arrivals</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">{t('store.latest_arrivals')}</h2>
               <Carousel opts={{ align: "start", loop: true }} className="w-full">
                   <CarouselContent>
                       {latestProducts.map(product => (
@@ -149,14 +151,15 @@ function ProductGrid() {
 }
 
 export default function ProductsPage() {
+  const { t } = useTranslation();
   return (
     <div className="container py-8">
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Discover Our Collection
+          {t('store.discover_collection')}
         </h1>
         <p className="mt-3 max-w-2xl mx-auto text-lg text-muted-foreground">
-          Browse our curated selection of high-quality products.
+          {t('store.browse_curated')}
         </p>
       </div>
 

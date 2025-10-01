@@ -6,6 +6,7 @@ import { useProducts } from '@/contexts/product-context';
 import { Product } from '@/lib/types';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useMemo } from 'react';
+import { useTranslation } from '@/contexts/language-context';
 
 function SearchResultsSkeleton() {
     return (
@@ -30,6 +31,7 @@ function SearchResultsSkeleton() {
 function SearchResults() {
   const { products, isLoading } = useProducts();
   const searchParams = useSearchParams();
+  const { t } = useTranslation();
   const query = searchParams.get('q') || '';
 
   const filteredProducts = useMemo(() => {
@@ -51,10 +53,10 @@ function SearchResults() {
     <div>
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Search Results for &quot;{query}&quot;
+          {t('store.search_results_for')} &quot;{query}&quot;
         </h1>
         <p className="mt-3 max-w-2xl mx-auto text-lg text-muted-foreground">
-          Found {filteredProducts.length} matching products.
+          {t('store.found_matching_products', { count: filteredProducts.length })}
         </p>
       </div>
       {filteredProducts.length > 0 ? (
@@ -65,9 +67,9 @@ function SearchResults() {
         </div>
       ) : (
         <div className="text-center py-16">
-          <h2 className="text-2xl font-semibold">No Products Found</h2>
+          <h2 className="text-2xl font-semibold">{t('store.no_products_found')}</h2>
           <p className="text-muted-foreground mt-2">
-            We couldn&apos;t find any products matching your search. Try a different term.
+            {t('store.no_products_match')}
           </p>
         </div>
       )}

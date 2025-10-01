@@ -7,12 +7,14 @@ import { useProducts } from '@/contexts/product-context';
 import type { Product } from '@/lib/types';
 import { ProductCard } from './product-card';
 import { Wand2 } from 'lucide-react';
+import { useTranslation } from '@/contexts/language-context';
 
 export function ProductRecommendations() {
   const { cartItems } = useCart();
   const { products: allProducts } = useProducts();
   const [recommendations, setRecommendations] = useState<Product[]>([]);
   const [isPending, startTransition] = useTransition();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (cartItems.length > 0) {
@@ -48,7 +50,7 @@ export function ProductRecommendations() {
     <div className="mt-6">
       <h3 className="text-lg font-semibold flex items-center gap-2">
         <Wand2 className="text-accent" />
-        You Might Also Like
+        {t('cart.you_might_also_like')}
       </h3>
       <div className="mt-4 space-y-4">
         {isPending ? (

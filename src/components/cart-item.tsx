@@ -6,6 +6,7 @@ import { Trash2 } from 'lucide-react';
 import { useCart } from '@/contexts/cart-context';
 import type { CartItem, Product } from '@/lib/types';
 import { UpdateItemQuantityButtons } from './update-item-quantity-buttons';
+import { useTranslation } from '@/contexts/language-context';
 
 interface CartItemProps {
   item: CartItem & { product: Product | undefined };
@@ -13,6 +14,7 @@ interface CartItemProps {
 
 export function CartItemComponent({ item }: CartItemProps) {
   const { removeFromCart, updateQuantity } = useCart();
+  const { t } = useTranslation();
   const { product, quantity } = item;
 
   if (!product) {
@@ -49,7 +51,7 @@ export function CartItemComponent({ item }: CartItemProps) {
             size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-destructive"
             onClick={() => removeFromCart(product.id)}
-            aria-label="Remove item"
+            aria-label={t('cart.remove_item')}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
