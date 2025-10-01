@@ -8,7 +8,6 @@ interface AuthContextType {
   user: User | null;
   login: (email: string) => void;
   logout: () => void;
-  register: (name: string, email: string) => void;
   isAuthenticated: boolean | undefined;
 }
 
@@ -19,13 +18,6 @@ const adminUser: User = {
   name: 'Admin User',
   email: 'admin@shopwave.com',
   isAdmin: true,
-};
-
-const regularUser: User = {
-  id: '2',
-  name: 'Test User',
-  email: 'user@shopwave.com',
-  isAdmin: false,
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -49,32 +41,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(true);
       router.push('/admin');
     } else {
-      setUser({ ...regularUser, email, name: email.split('@')[0] });
-      setIsAuthenticated(true);
-      router.push('/store');
+      // In a real app, you'd show an error message.
+      // For this demo, we'll just deny login.
+      alert('Invalid credentials');
     }
   };
 
   const logout = () => {
     setUser(null);
     setIsAuthenticated(false);
-    router.push('/store');
+    router.push('/admin/login');
   };
-
-  const register = (name: string, email: string) => {
-     setUser({
-      id: Math.random().toString(36).substring(7),
-      name,
-      email,
-      isAdmin: false,
-    });
-    setIsAuthenticated(true);
-    router.push('/store');
-  };
-
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, register, isAuthenticated }}>
+    <AuthContext.Provider value={{ user, login, logout, isAuthenticated }}>
       {children}
     </AuthContext.Provider>
   );

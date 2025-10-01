@@ -32,7 +32,7 @@ const passwordFormSchema = z.object({
 });
 
 export default function AdminProfilePage() {
-  const { user, register: updateUser } = useAuth(); // Using register as updateUser for mock
+  const { user } = useAuth();
   const { toast } = useToast();
 
   const profileForm = useForm<z.infer<typeof profileFormSchema>>({
@@ -54,7 +54,7 @@ export default function AdminProfilePage() {
 
   function onProfileSubmit(values: z.infer<typeof profileFormSchema>) {
     if (user) {
-        updateUser(values.name, values.email);
+        // Mock update
         toast({
             title: 'Profile Updated',
             description: 'Your personal information has been updated.',

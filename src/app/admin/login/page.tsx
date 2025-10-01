@@ -23,13 +23,13 @@ const formSchema = z.object({
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
-export default function LoginPage() {
+export default function AdminLoginPage() {
   const { login } = useAuth();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      credential: 'user@shopwave.com',
+      credential: 'admin@shopwave.com',
       password: 'password',
     },
   });
@@ -39,13 +39,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="container flex min-h-[calc(100vh-8rem)] items-center justify-center py-12">
+    <div className="container flex min-h-screen items-center justify-center py-12">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4"><Logo /></div>
-          <CardTitle>Welcome Back!</CardTitle>
+          <CardTitle>Admin Login</CardTitle>
           <CardDescription>
-            Log in to your ShopWave account. <br /> Use <span className='font-semibold text-primary'>admin@shopwave.com</span> for admin access.
+            Enter your administrator credentials to access the dashboard.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -56,9 +56,9 @@ export default function LoginPage() {
                 name="credential"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email or Phone Number</FormLabel>
+                    <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="you@example.com or 123-456-7890" {...field} />
+                      <Input placeholder="admin@shopwave.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -82,12 +82,6 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
-          <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{' '}
-            <Link href="/register" className="underline hover:text-primary">
-              Register
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>
