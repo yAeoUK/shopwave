@@ -9,9 +9,11 @@ import { Button } from './ui/button';
 import { PanelLeft } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { UserNav } from './auth/user-nav';
+import { useState } from 'react';
 
 export function Header() {
   const pathname = usePathname();
+  const [mobileAdminNavOpen, setMobileAdminNavOpen] = useState(false);
 
   const isSaaSPage = pathname === '/';
   const isAdminPage = pathname.includes('/admin');
@@ -21,7 +23,7 @@ export function Header() {
         <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur-sm">
             <div className="container flex h-16 items-center">
                  <div className="md:hidden mr-4">
-                    <Sheet>
+                    <Sheet open={mobileAdminNavOpen} onOpenChange={setMobileAdminNavOpen}>
                     <SheetTrigger asChild>
                         <Button size="icon" variant="outline">
                         <PanelLeft className="h-5 w-5" />
@@ -29,7 +31,7 @@ export function Header() {
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 w-64">
-                        <AdminSidebar />
+                        <AdminSidebar onLinkClick={() => setMobileAdminNavOpen(false)} />
                     </SheetContent>
                     </Sheet>
                 </div>

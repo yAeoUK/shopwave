@@ -9,7 +9,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { UserNav } from '../auth/user-nav';
 import { Separator } from '../ui/separator';
 
-export function AdminSidebar() {
+export function AdminSidebar({ onLinkClick }: { onLinkClick?: () => void }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const params = useParams();
@@ -39,6 +39,7 @@ export function AdminSidebar() {
                   'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
                   isActive && 'bg-muted text-primary'
                 )}
+                onClick={onLinkClick}
               >
                 <item.icon className="h-4 w-4" />
                 {item.label}
