@@ -1,4 +1,3 @@
-import { ProductTable } from "@/components/admin/product-table";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { DollarSign, Package, Users } from "lucide-react";
 
@@ -49,8 +48,6 @@ export default function AdminPage() {
                 </CardContent>
               </Card>
             </div>
-
-            <ProductTable />
         </div>
     );
 }
