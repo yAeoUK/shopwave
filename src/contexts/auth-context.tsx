@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { User } from '@/lib/types';
 import { useRouter } from 'next/navigation';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 
 interface AuthContextType {
   user: User | null;
@@ -21,16 +22,15 @@ const adminUser: User = {
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useLocalStorage<User | null>('admin-user', null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | undefined>(undefined);
   const router = useRouter();
 
   useEffect(() => {
     // This simulates checking a token from local storage on mount
     const timer = setTimeout(() => {
-        // For demo, we just assume they are not logged in initially
         // In a real app, you'd verify a token here.
-        setIsAuthenticated(!!user);
+        setIsAuthenticated(!!user && user.isAdmin);
     }, 200);
     return () => clearTimeout(timer);
   }, [user]);
