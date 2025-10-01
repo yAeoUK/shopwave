@@ -2,8 +2,10 @@
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { User } from '@/lib/types';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { useLocalStorage } from '@/hooks/use-local-storage';
+import { slugify } from '@/lib/utils';
+import { useSettings } from './settings-context';
 
 interface AuthContextType {
   user: User | null;
@@ -25,6 +27,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useLocalStorage<User | null>('admin-user', null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | undefined>(undefined);
   const router = useRouter();
+  const params = useParams();
+  const { settings } = useSettings();
 
   useEffect(() => {
     // This simulates checking a token from local storage on mount
@@ -36,10 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user]);
 
   const login = (email: string) => {
+    const storeName = params.store_name as string;
     if (email.toLowerCase() === adminUser.email) {
       setUser(adminUser);
       setIsAuthenticated(true);
-      router.push('/admin');
+      router.push(`/${storeName}/admin`);
     } else {
       // In a real app, you'd show an error message.
       // For this demo, we'll just deny login.
@@ -48,9 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    const storeName = slugify(settings.storeName);
     setUser(null);
     setIsAuthenticated(false);
-    router.push('/admin/login');
+    router.push(`/${storeName}/admin/login`);
   };
 
   return (

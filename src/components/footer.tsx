@@ -118,6 +118,13 @@ function FooterContent() {
 
 
 export function Footer() {
+  const pathname = usePathname();
+  const isAdminPage = pathname.includes('/admin');
+
+  if (isAdminPage) {
+    return null;
+  }
+
   return (
     <footer className="border-t bg-card">
       <div className="container py-8">

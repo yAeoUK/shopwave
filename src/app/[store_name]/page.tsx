@@ -10,7 +10,7 @@ import { Product } from '@/lib/types';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 
 function ProductGridSkeleton() {
   return (
@@ -60,6 +60,8 @@ function ProductGridSkeleton() {
 function ProductGrid() {
   const { products } = useProducts();
   const router = useRouter();
+  const params = useParams();
+  const storeName = params.store_name as string;
 
   const featuredProducts = useMemo(() => products.slice(0, 4), [products]);
   const latestProducts = useMemo(() => products.slice(-4).reverse(), [products]);
@@ -77,7 +79,7 @@ function ProductGrid() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const searchQuery = formData.get('search') as string;
-    router.push(`/store/search?q=${encodeURIComponent(searchQuery)}`);
+    router.push(`/${storeName}/search?q=${encodeURIComponent(searchQuery)}`);
   };
 
   return (
@@ -130,7 +132,7 @@ function ProductGrid() {
           {categories.map(category => (
                <div key={category} className="scroll-mt-32">
                   <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">
-                    <Link href={`/store/category/${encodeURIComponent(category)}`} className="hover:text-primary transition-colors">
+                    <Link href={`/${storeName}/category/${encodeURIComponent(category)}`} className="hover:text-primary transition-colors">
                         {category}
                     </Link>
                   </h2>

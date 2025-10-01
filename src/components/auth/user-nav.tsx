@@ -14,9 +14,12 @@ import {
 import { useAuth } from '@/contexts/auth-context';
 import { LayoutDashboard, LogOut, User as UserIcon } from 'lucide-react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 
 export function UserNav() {
   const { user, logout } = useAuth();
+  const params = useParams();
+  const storeName = params.store_name as string;
 
   if (!user) return null;
 
@@ -48,14 +51,14 @@ export function UserNav() {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-             <Link href="/admin/profile">
+             <Link href={`/${storeName}/admin/profile`}>
                 <UserIcon className="mr-2 h-4 w-4" />
                 <span>Profile</span>
             </Link>
           </DropdownMenuItem>
           {user.isAdmin && (
             <DropdownMenuItem asChild>
-              <Link href="/admin">
+              <Link href={`/${storeName}/admin`}>
                 <LayoutDashboard className="mr-2 h-4 w-4" />
                 <span>Admin Panel</span>
               </Link>

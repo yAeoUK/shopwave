@@ -8,6 +8,7 @@ import { useCart } from '@/contexts/cart-context';
 import type { Product } from '@/lib/types';
 import { ShoppingCart } from 'lucide-react';
 import { cn, slugify } from '@/lib/utils';
+import { useParams } from 'next/navigation';
 
 interface ProductCardProps {
   product: Product;
@@ -18,6 +19,8 @@ interface ProductCardProps {
 export function ProductCard({ product, variant = 'default', className }: ProductCardProps) {
   const { addToCart } = useCart();
   const firstImage = product.imageUrls[0];
+  const params = useParams();
+  const storeName = params.store_name as string;
 
   const handleAddToCart = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -25,7 +28,7 @@ export function ProductCard({ product, variant = 'default', className }: Product
     addToCart(product.id);
   };
   
-  const productUrl = `/store/products/${slugify(product.name)}-${product.id}`;
+  const productUrl = `/${storeName}/products/${slugify(product.name)}-${product.id}`;
 
   if (variant === 'compact') {
     return (

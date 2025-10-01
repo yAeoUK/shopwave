@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from "@/contexts/auth-context";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useParams } from "next/navigation";
 import { useEffect, ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
@@ -11,17 +11,19 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const params = useParams();
+  const storeName = params.store_name as string;
 
   useEffect(() => {
-    if (isAuthenticated === false && pathname !== '/admin/login') { 
-      router.replace('/admin/login');
+    if (isAuthenticated === false && pathname !== `/${storeName}/admin/login`) { 
+      router.replace(`/${storeName}/admin/login`);
     } else if (isAuthenticated === true && !user?.isAdmin) {
-      router.replace('/admin/login');
+      router.replace(`/${storeName}/admin/login`);
     }
-  }, [user, isAuthenticated, router, pathname]);
+  }, [user, isAuthenticated, router, pathname, storeName]);
   
 
-  if (pathname === '/admin/login') {
+  if (pathname === `/${storeName}/admin/login`) {
     return <>{children}</>;
   }
 

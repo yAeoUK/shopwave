@@ -14,7 +14,7 @@ export function Header() {
   const pathname = usePathname();
 
   const isSaaSPage = pathname === '/';
-  const isAdminPage = pathname.startsWith('/admin');
+  const isAdminPage = pathname.includes('/admin');
 
   if (isAdminPage) {
      return (

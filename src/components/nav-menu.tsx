@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -24,11 +23,14 @@ import { Logo } from './logo';
 import { ScrollArea } from './ui/scroll-area';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
+import { useParams } from 'next/navigation';
 
 export function NavMenu() {
   const { products, isLoading } = useProducts();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const isMobile = useIsMobile();
+  const params = useParams();
+  const storeName = params.store_name as string;
 
   const categories = useMemo(() => {
     const categoryMap = new Map<string, Set<string>>();
@@ -92,12 +94,19 @@ export function NavMenu() {
           </div>
           <ScrollArea className="h-[calc(100%-4rem)]">
             <div className="p-6">
+                 <Link
+                    href={`/${storeName}`}
+                    className="block py-2 text-foreground font-semibold"
+                    onClick={() => setMobileMenuOpen(false)}
+                    >
+                    Home
+                </Link>
                 <Accordion type="multiple" className="w-full">
                     {categories.map(category => (
                         <AccordionItem value={category.name} key={category.name}>
-                            <AccordionTrigger className='hover:no-underline'>
+                             <AccordionTrigger className='hover:no-underline'>
                                <Link
-                                  href={`/store/category/${encodeURIComponent(category.name)}`}
+                                  href={`/${storeName}/category/${encodeURIComponent(category.name)}`}
                                   className="block py-2 text-foreground font-semibold"
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -112,7 +121,7 @@ export function NavMenu() {
                                 {category.subcategories.map(subcategory => (
                                   <li key={subcategory}>
                                     <Link
-                                      href={`/store/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
+                                      href={`/${storeName}/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
                                       className="block py-2 text-muted-foreground hover:text-foreground"
                                       onClick={() => setMobileMenuOpen(false)}
                                     >
@@ -136,7 +145,7 @@ export function NavMenu() {
     <NavigationMenu>
       <NavigationMenuList>
         <NavigationMenuItem>
-            <Link href="/store" legacyBehavior passHref>
+            <Link href={`/${storeName}`} legacyBehavior passHref>
                 <NavigationMenuLink className={navigationMenuTriggerStyle()}>Home</NavigationMenuLink>
             </Link>
         </NavigationMenuItem>
@@ -148,7 +157,7 @@ export function NavMenu() {
                 <ListItem
                   key={category.name}
                   title={category.name}
-                  href={`/store/category/${encodeURIComponent(category.name)}`}
+                  href={`/${storeName}/category/${encodeURIComponent(category.name)}`}
                 />
               ))}
             </ul>

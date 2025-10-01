@@ -7,9 +7,14 @@ import Link from 'next/link';
 import { RequestDemoDialog } from '@/components/request-demo-dialog';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { useSettings } from '@/contexts/settings-context';
+import { slugify } from '@/lib/utils';
 
 export default function LandingPage() {
   const [isDemoDialogOpen, setIsDemoDialogOpen] = useState(false);
+  const { settings } = useSettings();
+  const storeUrl = `/${slugify(settings.storeName)}`;
+
   return (
     <div className="flex flex-col min-h-[100dvh]">
       <main className="flex-1">
@@ -28,7 +33,7 @@ export default function LandingPage() {
                   Request a Demo
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <Link href="/store">View Live Demo</Link>
+                  <Link href={storeUrl}>View Live Demo</Link>
                 </Button>
               </div>
             </div>

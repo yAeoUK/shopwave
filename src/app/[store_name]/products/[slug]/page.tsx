@@ -40,7 +40,7 @@ function ProductDetailSkeleton() {
 
 
 export default function ProductDetailPage() {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug, store_name } = useParams<{ slug: string, store_name: string }>();
   const id = slug?.split('-').pop();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -70,7 +70,7 @@ export default function ProductDetailPage() {
         <h1 className="text-3xl font-bold">Product Not Found</h1>
         <p className="text-muted-foreground mt-2">The product you are looking for does not exist.</p>
         <Button asChild className='mt-6'>
-            <Link href="/">Go to Homepage</Link>
+            <Link href={`/${store_name}`}>Go to Store Homepage</Link>
         </Button>
       </div>
     );
