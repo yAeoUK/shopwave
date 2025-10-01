@@ -218,7 +218,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                               <FormControl>
                                   <SelectTrigger>
                                       <SelectValue placeholder="Select subcategory" />
-                                  </Trigger>
+                                  </SelectTrigger>
                               </FormControl>
                               <SelectContent>
                                   {subcategories.map(sub => (
