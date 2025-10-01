@@ -11,7 +11,7 @@ import {
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
 import { useProducts } from '@/contexts/product-context';
-import { cn } from '@/lib/utils';
+import { cn, slugify } from '@/lib/utils';
 import Link from 'next/link';
 import * as React from 'react';
 import { useMemo } from 'react';
@@ -97,7 +97,7 @@ export function NavMenu() {
                         <AccordionItem value={category.name} key={category.name}>
                             <AccordionTrigger className='hover:no-underline'>
                                <Link
-                                  href={`/shopwave/category/${encodeURIComponent(category.name)}`}
+                                  href={`/store/category/${encodeURIComponent(category.name)}`}
                                   className="block py-2 text-foreground font-semibold"
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -112,7 +112,7 @@ export function NavMenu() {
                                 {category.subcategories.map(subcategory => (
                                   <li key={subcategory}>
                                     <Link
-                                      href={`/shopwave/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
+                                      href={`/store/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
                                       className="block py-2 text-muted-foreground hover:text-foreground"
                                       onClick={() => setMobileMenuOpen(false)}
                                     >
@@ -136,7 +136,7 @@ export function NavMenu() {
     <NavigationMenu>
       <NavigationMenuList>
         <NavigationMenuItem>
-            <Link href="/shopwave" legacyBehavior passHref>
+            <Link href="/store" legacyBehavior passHref>
                 <NavigationMenuLink className={navigationMenuTriggerStyle()}>Home</NavigationMenuLink>
             </Link>
         </NavigationMenuItem>
@@ -148,7 +148,7 @@ export function NavMenu() {
                 <li key={category.name} className="row-span-3">
                     <NavigationMenuLink asChild>
                         <Link
-                            href={`/shopwave/category/${encodeURIComponent(category.name)}`}
+                            href={`/store/category/${encodeURIComponent(category.name)}`}
                             className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-muted/50 to-muted p-6 no-underline outline-none focus:shadow-md font-bold"
                         >
                             {category.name}
@@ -159,7 +159,7 @@ export function NavMenu() {
                            <ListItem
                             key={subcategory}
                             title={subcategory}
-                            href={`/shopwave/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
+                            href={`/store/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
                           />
                         ))}
                     </ul>

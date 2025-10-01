@@ -51,14 +51,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       setUser({ ...regularUser, email, name: email.split('@')[0] });
       setIsAuthenticated(true);
-      router.push('/shopwave');
+      router.push('/store');
     }
   };
 
   const logout = () => {
     setUser(null);
     setIsAuthenticated(false);
-    router.push('/shopwave');
+    router.push('/store');
   };
 
   const register = (name: string, email: string) => {
@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAdmin: false,
     });
     setIsAuthenticated(true);
-    router.push('/shopwave');
+    router.push('/store');
   };
 
 

@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useCart } from '@/contexts/cart-context';
 import type { Product } from '@/lib/types';
 import { ShoppingCart } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, slugify } from '@/lib/utils';
 
 interface ProductCardProps {
   product: Product;
@@ -25,9 +25,11 @@ export function ProductCard({ product, variant = 'default', className }: Product
     addToCart(product.id);
   };
   
+  const productUrl = `/store/products/${slugify(product.name)}-${product.id}`;
+
   if (variant === 'compact') {
     return (
-      <Link href={`/shopwave/${product.id}`} className="block group">
+      <Link href={productUrl} className="block group">
         <div className="flex items-start gap-4 p-2 rounded-lg hover:bg-card transition-colors">
           <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
             <Image
@@ -59,7 +61,7 @@ export function ProductCard({ product, variant = 'default', className }: Product
   return (
     <Card className={cn("flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg", className)}>
       <CardHeader className="p-0">
-        <Link href={`/shopwave/${product.id}`} className="block">
+        <Link href={productUrl} className="block">
           <div className="relative aspect-video overflow-hidden">
             <Image
               src={firstImage?.url || 'https://placehold.co/600x400'}
@@ -74,7 +76,7 @@ export function ProductCard({ product, variant = 'default', className }: Product
       </CardHeader>
       <CardContent className="flex-1 p-4">
         <CardTitle className="text-lg">
-            <Link href={`/shopwave/${product.id}`} className="hover:text-primary transition-colors">{product.name}</Link>
+            <Link href={productUrl} className="hover:text-primary transition-colors">{product.name}</Link>
         </CardTitle>
         <CardDescription className="mt-2 line-clamp-2 text-sm">{product.description}</CardDescription>
       </CardContent>
