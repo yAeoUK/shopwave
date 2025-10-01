@@ -55,7 +55,7 @@ export function ProductCard({ product, variant = 'default', className }: Product
                 className="mt-2 h-8"
                 onClick={handleAddToCart}
             >
-                <ShoppingCart className="mr-2 h-4 w-4" /> Add
+                <ShoppingCart className="mr-2 h-4 w-4" /> {t('store.add_button')}
             </Button>
           </div>
         </div>
