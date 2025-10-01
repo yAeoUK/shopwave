@@ -35,6 +35,7 @@ import {
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getAllCategories } from '@/lib/categories';
+import { ChangeEvent } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -43,7 +44,7 @@ const formSchema = z.object({
   category: z.string().min(1, { message: 'Category is required.' }),
   subcategory: z.string().min(1, { message: 'Subcategory is required.' }),
   imageUrls: z.array(z.object({
-    url: z.string().url({ message: 'Please enter a valid image URL.' }),
+    url: z.string().min(1, { message: 'Please upload an image.' }),
     hint: z.string().min(2, { message: 'Image hint is required.' }),
   })).min(1, { message: 'At least one image is required.' }),
 });
@@ -116,6 +117,18 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
     setSelectedCategory(value);
     form.setValue('category', value);
     form.setValue('subcategory', ''); // Reset subcategory when category changes
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>, index: number) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        form.setValue(`imageUrls.${index}.url`, base64String);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
@@ -205,7 +218,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                               <FormControl>
                                   <SelectTrigger>
                                       <SelectValue placeholder="Select subcategory" />
-                                  </SelectTrigger>
+                                  </Trigger>
                               </FormControl>
                               <SelectContent>
                                   {subcategories.map(sub => (
@@ -226,15 +239,21 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     <div key={field.id} className="flex gap-2 items-end">
                       <div className="grid grid-cols-2 gap-2 flex-1">
                         <FormField
-                          control={form.control}
-                          name={`imageUrls.${index}.url`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className={cn(index !== 0 && "sr-only")}>URL</FormLabel>
-                              <FormControl><Input {...field} placeholder="Image URL" /></FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
+                            control={form.control}
+                            name={`imageUrls.${index}.url`}
+                            render={({ field: urlField }) => (
+                                <FormItem>
+                                    <FormLabel className={cn(index !== 0 && "sr-only")}>Image</FormLabel>
+                                    <FormControl>
+                                        <Input 
+                                            type="file" 
+                                            accept="image/*"
+                                            onChange={(e) => handleFileChange(e, index)}
+                                        />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
                         />
                         <FormField
                           control={form.control}

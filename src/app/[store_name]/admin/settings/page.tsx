@@ -17,6 +17,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useToast } from '@/hooks/use-toast';
 import { useSettings } from '@/contexts/settings-context';
 import { Textarea } from '@/components/ui/textarea';
+import { ChangeEvent } from 'react';
 
 const settingsFormSchema = z.object({
   storeName: z.string().min(2, { message: 'Store name must be at least 2 characters.' }),
@@ -51,6 +52,19 @@ export default function AdminSettingsPage() {
         });
     }
 
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>, field: any) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const base64String = reader.result as string;
+                field.onChange(base64String);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold">Settings</h1>
@@ -84,13 +98,19 @@ export default function AdminSettingsPage() {
                             </FormItem>
                         )}
                     />
-                     <FormField
+                    <FormField
                         control={form.control}
                         name="storeIconUrl"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Store Icon URL</FormLabel>
-                                <FormControl><Input placeholder="https://example.com/icon.png" {...field} /></FormControl>
+                                <FormLabel>Store Icon</FormLabel>
+                                <FormControl>
+                                    <Input 
+                                        type="file" 
+                                        accept="image/*"
+                                        onChange={(e) => handleFileChange(e, field)} 
+                                    />
+                                </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
