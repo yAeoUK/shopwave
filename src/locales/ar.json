@@ -37,7 +37,7 @@
         "browse_curated": "تصفح مجموعتنا المختارة من المنتجات عالية الجودة.",
         "search_placeholder": "ابحث في مجموعتنا الكاملة...",
         "featured_products": "منتجات مميزة",
-        "latest_arrivals": "أحدث الوافدين",
+        "latest_arrivals": "أحدث المنتجات",
         "add_to_cart": "أضف إلى السلة",
         "add_button": "أضف",
         "product_not_found": "المنتج غير موجود",
@@ -168,3 +168,5 @@
         "request_sent_desc": "شكرًا لاهتمامك. سوف نعود اليك قريبا."
     }
 }
+
+    
