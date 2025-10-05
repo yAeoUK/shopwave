@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -117,7 +118,7 @@ export default function LandingPage() {
                 <CardHeader>
                   <CardTitle>{t('saas.quarterly_plan')}</CardTitle>
                   <CardDescription>{t('saas.quarterly_desc')}</CardDescription>
-                  <div className="text-4xl font-bold pt-4">{t('saas.quarterly_price')}</div>
+                  <div className="text-4xl font-bold pt-4 break-words">{t('saas.quarterly_price')}</div>
                 </CardHeader>
                 <CardContent>
                 </CardContent>
