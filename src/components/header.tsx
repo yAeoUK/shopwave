@@ -1,3 +1,4 @@
+
 'use client';
 
 import { CartDrawer } from './cart-drawer';
@@ -23,7 +24,7 @@ export function Header() {
   const [mobileAdminNavOpen, setMobileAdminNavOpen] = useState(false);
   const { setLocale } = useLanguage();
 
-  const isSaaSPage = pathname === '/';
+  const isSaaSPage = pathname === '/saas';
   const isAdminPage = pathname.includes('/admin');
 
   if (isAdminPage) {

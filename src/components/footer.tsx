@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Logo } from "./logo";
@@ -12,7 +13,7 @@ function FooterContent() {
   const pathname = usePathname();
   const { settings } = useSettings();
   const { t } = useTranslation();
-  const isSaaSPage = pathname === '/';
+  const isSaaSPage = pathname === '/saas';
 
   if (isSaaSPage) {
     return (

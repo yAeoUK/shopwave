@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Waves } from 'lucide-react';
@@ -11,9 +12,9 @@ import { usePathname } from 'next/navigation';
 function LogoContent({ className }: { className?: string }) {
   const { settings } = useSettings();
   const pathname = usePathname();
-  const isSaasPage = pathname === '/';
+  const isSaasPage = pathname === '/saas';
   
-  const href = isSaasPage ? '/' : `/${slugify(settings.storeName)}`;
+  const href = isSaasPage ? '/saas' : `/${slugify(settings.storeName)}`;
 
   return (
      <Link

@@ -12,17 +12,8 @@ import { Footer } from '@/components/footer';
 import { Toaster } from '@/components/ui/toaster';
 import { SettingsProvider } from '@/contexts/settings-context';
 import { LanguageProvider, useLanguage } from '@/contexts/language-context';
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 import { LoadingBar } from '@/components/loading-bar';
-import { Suspense } from 'react';
-
-// This metadata will not be applied because of 'use client'.
-// For this to work, we would need to restructure the layout further,
-// but for this fix, we will focus on resolving the immediate error.
-// export const metadata: Metadata = {
-//   title: 'ShopWave - Modern E-Commerce',
-//   description: 'Your one-stop shop for the latest and greatest products.',
-// };
 
 function AppDirection({
   children,
