@@ -44,7 +44,23 @@ export function Header() {
                     </SheetContent>
                     </Sheet>
                 </div>
-                <div className="flex w-full items-center justify-end">
+                <div className="flex w-full items-center justify-end space-x-4">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="icon">
+                          <Languages className="h-5 w-5" />
+                          <span className="sr-only">Change language</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => setLocale('en')}>
+                          English
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setLocale('ar')}>
+                          العربية
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                     <UserNav />
                 </div>
             </div>
