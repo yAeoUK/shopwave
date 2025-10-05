@@ -13,6 +13,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { SettingsProvider } from '@/contexts/settings-context';
 import { LanguageProvider, useLanguage } from '@/contexts/language-context';
 import { useEffect } from 'react';
+import { LoadingBar } from '@/components/loading-bar';
+import { Suspense } from 'react';
 
 // This metadata will not be applied because of 'use client'.
 // For this to work, we would need to restructure the layout further,
@@ -52,6 +54,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased flex flex-col min-h-screen', 'bg-background')}>
+        <Suspense fallback={null}>
+            <LoadingBar />
+        </Suspense>
         <SettingsProvider>
           <AuthProvider>
             <ProductProvider>

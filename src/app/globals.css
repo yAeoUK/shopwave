@@ -73,3 +73,29 @@
     font-family: 'Inter', sans-serif;
   }
 }
+
+@layer utilities {
+  .loading-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: hsl(var(--primary));
+    transform-origin: 0%;
+    z-index: 9999;
+    animation: loading-bar-animation 1.5s ease-in-out forwards;
+  }
+
+  @keyframes loading-bar-animation {
+    0% {
+      transform: scaleX(0);
+    }
+    50% {
+      transform: scaleX(0.7);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+}
