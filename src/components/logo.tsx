@@ -12,10 +12,10 @@ import { usePathname } from 'next/navigation';
 function LogoContent({ className }: { className?: string }) {
   const { settings } = useSettings();
   const pathname = usePathname();
-  const isSaasPage = pathname.startsWith('/saas');
+  const isHomePage = pathname === '/';
   
-  const href = isSaasPage ? '/saas' : `/${slugify(settings.storeName)}`;
-  const logoText = isSaasPage ? 'ShopWave' : settings.storeName;
+  const href = isHomePage ? '/' : `/${slugify(settings.storeName)}`;
+  const logoText = isHomePage ? 'ShopWave' : settings.storeName;
 
   return (
      <Link
@@ -26,7 +26,7 @@ function LogoContent({ className }: { className?: string }) {
       )}
     >
       <div className="bg-primary text-primary-foreground p-1.5 rounded-md flex items-center justify-center w-9 h-9">
-        {settings.storeIconUrl && !isSaasPage ? (
+        {settings.storeIconUrl && !isHomePage ? (
             <div className='relative w-full h-full'>
                 <Image src={settings.storeIconUrl} alt={`${settings.storeName} icon`} fill className='object-contain' />
             </div>
