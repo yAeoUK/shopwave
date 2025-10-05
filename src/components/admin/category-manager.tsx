@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -31,6 +32,7 @@ import {
   deleteSubcategory,
 } from '@/lib/categories';
 import type { Category } from '@/lib/types';
+import { useTranslation } from '@/contexts/language-context';
 
 export function CategoryManager() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -41,6 +43,7 @@ export function CategoryManager() {
   const [editingSubcategoryId, setEditingSubcategoryId] = useState<string | null>(null);
   const [editingSubcategoryName, setEditingSubcategoryName] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<{ type: 'category' | 'subcategory'; id: string; name: string; parentId?: string } | null>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     fetchCategories();
@@ -114,18 +117,18 @@ export function CategoryManager() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Manage Categories</CardTitle>
-          <CardDescription>Add, edit, or delete categories and subcategories for your store.</CardDescription>
+          <CardTitle>{t('admin.manage_categories')}</CardTitle>
+          <CardDescription>{t('admin.manage_categories_desc')}</CardDescription>
         </CardHeader>
         <CardContent className='space-y-6'>
           <div className="flex space-x-2">
             <Input
               value={newCategoryName}
               onChange={(e) => setNewCategoryName(e.target.value)}
-              placeholder="New category name"
+              placeholder={t('admin.new_category_name')}
             />
             <Button onClick={handleAddCategory}>
-              <PlusCircle className="mr-2 h-4 w-4" /> Add Category
+              <PlusCircle className="mr-2 h-4 w-4" /> {t('admin.add_category')}
             </Button>
           </div>
 
@@ -143,8 +146,8 @@ export function CategoryManager() {
                         <div className='flex items-center justify-between w-full'>
                             <span className='font-semibold'>{category.name}</span>
                             <div className='space-x-2 pr-2'>
-                                <Button variant="ghost" size="icon" className='h-8 w-8' onClick={(e) => { e.stopPropagation(); startEditingCategory(category); }}><Edit className='h-4 w-4' /></Button>
-                                <Button variant="ghost" size="icon" className='h-8 w-8 text-destructive' onClick={(e) => { e.stopPropagation(); setDeleteTarget({ type: 'category', id: category.id, name: category.name })}}><Trash2 className='h-4 w-4' /></Button>
+                                <Button variant="ghost" size="icon" className='h-8 w-8' aria-label={t('admin.edit')} onClick={(e) => { e.stopPropagation(); startEditingCategory(category); }}><Edit className='h-4 w-4' /></Button>
+                                <Button variant="ghost" size="icon" className='h-8 w-8 text-destructive' aria-label={t('admin.delete')} onClick={(e) => { e.stopPropagation(); setDeleteTarget({ type: 'category', id: category.id, name: category.name })}}><Trash2 className='h-4 w-4' /></Button>
                             </div>
                         </div>
                     )}
@@ -162,8 +165,8 @@ export function CategoryManager() {
                             <>
                                 <p>{sub.name}</p>
                                 <div className='space-x-2'>
-                                    <Button variant="ghost" size="icon" className='h-8 w-8' onClick={() => startEditingSubcategory(sub)}><Edit className='h-4 w-4' /></Button>
-                                    <Button variant="ghost" size="icon" className='h-8 w-8 text-destructive' onClick={() => setDeleteTarget({type: 'subcategory', id: sub.id, name: sub.name, parentId: category.id})}><Trash2 className='h-4 w-4' /></Button>
+                                    <Button variant="ghost" size="icon" className='h-8 w-8' aria-label={t('admin.edit')} onClick={() => startEditingSubcategory(sub)}><Edit className='h-4 w-4' /></Button>
+                                    <Button variant="ghost" size="icon" className='h-8 w-8 text-destructive' aria-label={t('admin.delete')} onClick={() => setDeleteTarget({type: 'subcategory', id: sub.id, name: sub.name, parentId: category.id})}><Trash2 className='h-4 w-4' /></Button>
                                 </div>
                             </>
                         )}
@@ -173,10 +176,10 @@ export function CategoryManager() {
                     <Input
                       value={newSubcategoryNames[category.id] || ''}
                       onChange={(e) => setNewSubcategoryNames({ ...newSubcategoryNames, [category.id]: e.target.value })}
-                      placeholder="New subcategory name"
+                      placeholder={t('admin.new_subcategory_name')}
                     />
                     <Button onClick={() => handleAddSubcategory(category.id)} size="sm">
-                      <PlusCircle className="mr-2 h-4 w-4" /> Add Subcategory
+                      <PlusCircle className="mr-2 h-4 w-4" /> {t('admin.add_subcategory')}
                     </Button>
                   </div>
                 </AccordionContent>
@@ -188,15 +191,15 @@ export function CategoryManager() {
       <AlertDialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t('admin.are_you_sure')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the {deleteTarget?.type} &quot;{deleteTarget?.name}&quot;.
+              {t('admin.cannot_be_undone', { type: deleteTarget?.type || '', name: deleteTarget?.name || '' })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('admin.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-              Delete
+              {t('admin.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

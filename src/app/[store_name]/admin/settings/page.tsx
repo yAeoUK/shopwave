@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as z from 'zod';
@@ -18,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useSettings } from '@/contexts/settings-context';
 import { Textarea } from '@/components/ui/textarea';
 import { ChangeEvent } from 'react';
+import { useTranslation } from '@/contexts/language-context';
 
 const settingsFormSchema = z.object({
   storeName: z.string().min(2, { message: 'Store name must be at least 2 characters.' }),
@@ -38,6 +40,7 @@ const settingsFormSchema = z.object({
 export default function AdminSettingsPage() {
     const { settings, updateSettings } = useSettings();
     const { toast } = useToast();
+    const { t } = useTranslation();
 
     const form = useForm<z.infer<typeof settingsFormSchema>>({
         resolver: zodResolver(settingsFormSchema),
@@ -47,8 +50,8 @@ export default function AdminSettingsPage() {
     function onSubmit(values: z.infer<typeof settingsFormSchema>) {
         updateSettings(values);
         toast({
-            title: 'Settings Saved',
-            description: 'Your store settings have been updated successfully.',
+            title: t('admin.settings_saved'),
+            description: t('admin.settings_saved_desc'),
         });
     }
 
@@ -67,11 +70,11 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-bold">Settings</h1>
+      <h1 className="text-3xl font-bold">{t('admin.settings')}</h1>
       <Card>
         <CardHeader>
-          <CardTitle>Store Settings</CardTitle>
-          <CardDescription>Manage your store's appearance and contact information.</CardDescription>
+          <CardTitle>{t('admin.store_settings')}</CardTitle>
+          <CardDescription>{t('admin.manage_store_info')}</CardDescription>
         </CardHeader>
         <CardContent>
             <Form {...form}>
@@ -81,7 +84,7 @@ export default function AdminSettingsPage() {
                         name="storeName"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Store Name</FormLabel>
+                                <FormLabel>{t('admin.store_name')}</FormLabel>
                                 <FormControl><Input {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -92,7 +95,7 @@ export default function AdminSettingsPage() {
                         name="storeDescription"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Store Description</FormLabel>
+                                <FormLabel>{t('admin.store_description')}</FormLabel>
                                 <FormControl><Textarea {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -103,7 +106,7 @@ export default function AdminSettingsPage() {
                         name="storeIconUrl"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Store Icon</FormLabel>
+                                <FormLabel>{t('admin.store_icon')}</FormLabel>
                                 <FormControl>
                                     <Input 
                                         type="file" 
@@ -116,13 +119,13 @@ export default function AdminSettingsPage() {
                         )}
                     />
                     
-                    <h3 className="text-lg font-medium border-t pt-6">Contact Information</h3>
+                    <h3 className="text-lg font-medium border-t pt-6">{t('admin.contact_information')}</h3>
                     <FormField
                         control={form.control}
                         name="contactEmail"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Contact Email</FormLabel>
+                                <FormLabel>{t('admin.contact_email')}</FormLabel>
                                 <FormControl><Input type="email" {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -133,7 +136,7 @@ export default function AdminSettingsPage() {
                         name="contactPhone"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Contact Phone</FormLabel>
+                                <FormLabel>{t('admin.contact_phone')}</FormLabel>
                                 <FormControl><Input {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -144,7 +147,7 @@ export default function AdminSettingsPage() {
                         name="address"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Store Address</FormLabel>
+                                <FormLabel>{t('admin.store_address')}</FormLabel>
                                 <FormControl><Input {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -155,20 +158,20 @@ export default function AdminSettingsPage() {
                         name="googleMapsLink"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Google Maps Link</FormLabel>
+                                <FormLabel>{t('admin.google_maps_link')}</FormLabel>
                                 <FormControl><Input placeholder="https://maps.google.com/..." {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
 
-                    <h3 className="text-lg font-medium border-t pt-6">Social Media</h3>
+                    <h3 className="text-lg font-medium border-t pt-6">{t('admin.social_media')}</h3>
                      <FormField
                         control={form.control}
                         name="social.twitter"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>X (Twitter) URL</FormLabel>
+                                <FormLabel>{t('admin.x_url')}</FormLabel>
                                 <FormControl><Input placeholder="https://x.com/yourhandle" {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -179,7 +182,7 @@ export default function AdminSettingsPage() {
                         name="social.facebook"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Facebook URL</FormLabel>
+                                <FormLabel>{t('admin.facebook_url')}</FormLabel>
                                 <FormControl><Input placeholder="https://facebook.com/yourpage" {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -190,7 +193,7 @@ export default function AdminSettingsPage() {
                         name="social.instagram"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Instagram URL</FormLabel>
+                                <FormLabel>{t('admin.instagram_url')}</FormLabel>
                                 <FormControl><Input placeholder="https://instagram.com/yourhandle" {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -201,14 +204,14 @@ export default function AdminSettingsPage() {
                         name="social.linkedin"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>LinkedIn URL</FormLabel>
+                                <FormLabel>{t('admin.linkedin_url')}</FormLabel>
                                 <FormControl><Input placeholder="https://linkedin.com/company/yourcompany" {...field} /></FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
                     
-                    <Button type="submit">Save Settings</Button>
+                    <Button type="submit">{t('admin.save_settings')}</Button>
                 </form>
             </Form>
         </CardContent>

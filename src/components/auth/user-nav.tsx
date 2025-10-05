@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -15,10 +16,12 @@ import { useAuth } from '@/contexts/auth-context';
 import { LayoutDashboard, LogOut, User as UserIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useTranslation } from '@/contexts/language-context';
 
 export function UserNav() {
   const { user, logout } = useAuth();
   const params = useParams();
+  const { t } = useTranslation();
   const storeName = params.store_name as string;
 
   if (!user) return null;
@@ -53,14 +56,14 @@ export function UserNav() {
           <DropdownMenuItem asChild>
              <Link href={`/${storeName}/admin/profile`}>
                 <UserIcon className="mr-2 h-4 w-4" />
-                <span>Profile</span>
+                <span>{t('admin.profile')}</span>
             </Link>
           </DropdownMenuItem>
           {user.isAdmin && (
             <DropdownMenuItem asChild>
               <Link href={`/${storeName}/admin`}>
                 <LayoutDashboard className="mr-2 h-4 w-4" />
-                <span>Admin Panel</span>
+                <span>{t('admin.admin_panel')}</span>
               </Link>
             </DropdownMenuItem>
           )}
@@ -68,7 +71,7 @@ export function UserNav() {
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={logout}>
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Log out</span>
+          <span>{t('admin.logout')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

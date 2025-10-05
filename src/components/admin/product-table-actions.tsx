@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -22,6 +23,7 @@ import { useProducts } from '@/contexts/product-context';
 import type { Product } from '@/lib/types';
 import { MoreHorizontal, Pen, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from '@/contexts/language-context';
 
 interface ProductTableActionsProps {
   product: Product;
@@ -31,6 +33,7 @@ interface ProductTableActionsProps {
 export function ProductTableActions({ product, onEdit }: ProductTableActionsProps) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const { deleteProduct } = useProducts();
+  const { t } = useTranslation();
 
   const handleDelete = async () => {
     await deleteProduct(product.id);
@@ -47,14 +50,14 @@ export function ProductTableActions({ product, onEdit }: ProductTableActionsProp
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+          <DropdownMenuLabel>{t('admin.actions')}</DropdownMenuLabel>
           <DropdownMenuItem onSelect={() => onEdit(product)}>
             <Pen className="mr-2 h-4 w-4" />
-            Edit
+            {t('admin.edit')}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setIsDeleteDialogOpen(true)} className="text-destructive">
             <Trash2 className="mr-2 h-4 w-4" />
-            Delete
+            {t('admin.delete')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -62,16 +65,15 @@ export function ProductTableActions({ product, onEdit }: ProductTableActionsProp
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>{t('admin.are_you_sure')}</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the product
-              <span className="font-semibold">&quot;{product.name}&quot;</span>.
+              {t('admin.cannot_be_undone', { type: 'product', name: product.name })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('admin.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-              Delete
+              {t('admin.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -19,6 +20,7 @@ import { useState } from 'react';
 import { ProductForm } from './product-form';
 import type { Product } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
+import { useTranslation } from '@/contexts/language-context';
 
 function ProductTableSkeleton() {
   return (
@@ -41,6 +43,7 @@ function ProductTableSkeleton() {
 
 export function ProductTable() {
   const { products, isLoading } = useProducts();
+  const { t } = useTranslation();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
@@ -60,12 +63,12 @@ export function ProductTable() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Products</CardTitle>
-              <CardDescription>Manage your products here.</CardDescription>
+              <CardTitle>{t('admin.products')}</CardTitle>
+              <CardDescription>{t('admin.manage_products')}</CardDescription>
             </div>
             <Button size="sm" onClick={handleAddProduct}>
               <PlusCircle className="mr-2 h-4 w-4" />
-              Add Product
+              {t('admin.add_product')}
             </Button>
           </div>
         </CardHeader>
@@ -73,12 +76,12 @@ export function ProductTable() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="hidden w-[100px] sm:table-cell">Image</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead className="hidden md:table-cell">Price</TableHead>
+                <TableHead className="hidden w-[100px] sm:table-cell">{t('admin.image')}</TableHead>
+                <TableHead>{t('admin.name')}</TableHead>
+                <TableHead>{t('admin.category')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('admin.price')}</TableHead>
                 <TableHead>
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t('admin.actions')}</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -115,7 +118,7 @@ export function ProductTable() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center">
-                    No products found.
+                    {t('admin.no_products_found')}
                   </TableCell>
                 </TableRow>
               )}

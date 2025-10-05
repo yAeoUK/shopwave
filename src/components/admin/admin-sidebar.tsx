@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -8,18 +9,20 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/auth-context';
 import { UserNav } from '../auth/user-nav';
 import { Separator } from '../ui/separator';
+import { useTranslation } from '@/contexts/language-context';
 
 export function AdminSidebar({ onLinkClick }: { onLinkClick?: () => void }) {
   const pathname = usePathname();
   const { user } = useAuth();
   const params = useParams();
   const storeName = params.store_name as string;
+  const { t } = useTranslation();
 
   const navItems = [
-    { href: `/${storeName}/admin`, label: 'Dashboard', icon: Home },
-    { href: `/${storeName}/admin/products`, label: 'Products', icon: Package },
-    { href: `/${storeName}/admin/categories`, label: 'Categories', icon: Tags },
-    { href: `/${storeName}/admin/settings`, label: 'Settings', icon: Settings },
+    { href: `/${storeName}/admin`, label: t('admin.dashboard'), icon: Home },
+    { href: `/${storeName}/admin/products`, label: t('admin.products'), icon: Package },
+    { href: `/${storeName}/admin/categories`, label: t('admin.categories'), icon: Tags },
+    { href: `/${storeName}/admin/settings`, label: t('admin.settings'), icon: Settings },
   ];
 
   return (

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -17,6 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
 import { Logo } from '@/components/logo';
+import { useTranslation } from '@/contexts/language-context';
 
 const formSchema = z.object({
   credential: z.string().min(1, { message: 'Please enter your email or phone number.' }),
@@ -25,6 +27,7 @@ const formSchema = z.object({
 
 export default function AdminLoginPage() {
   const { login } = useAuth();
+  const { t } = useTranslation();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,9 +46,9 @@ export default function AdminLoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4"><Logo /></div>
-          <CardTitle>Admin Login</CardTitle>
+          <CardTitle>{t('admin.login_title')}</CardTitle>
           <CardDescription>
-            Enter your administrator credentials to access the dashboard.
+            {t('admin.login_desc')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -56,7 +59,7 @@ export default function AdminLoginPage() {
                 name="credential"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t('admin.email')}</FormLabel>
                     <FormControl>
                       <Input placeholder="admin@shopwave.com" {...field} />
                     </FormControl>
@@ -69,7 +72,7 @@ export default function AdminLoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t('admin.password')}</FormLabel>
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
@@ -78,7 +81,7 @@ export default function AdminLoginPage() {
                 )}
               />
               <Button type="submit" className="w-full">
-                Login
+                {t('admin.login')}
               </Button>
             </form>
           </Form>

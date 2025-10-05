@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useAuth } from '@/contexts/auth-context';
@@ -16,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from '@/contexts/language-context';
 
 const profileFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -34,6 +36,7 @@ const passwordFormSchema = z.object({
 export default function AdminProfilePage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const profileForm = useForm<z.infer<typeof profileFormSchema>>({
     resolver: zodResolver(profileFormSchema),
@@ -56,8 +59,8 @@ export default function AdminProfilePage() {
     if (user) {
         // Mock update
         toast({
-            title: 'Profile Updated',
-            description: 'Your personal information has been updated.',
+            title: t('admin.profile_updated'),
+            description: t('admin.profile_updated_desc'),
         });
     }
   }
@@ -65,20 +68,20 @@ export default function AdminProfilePage() {
   function onPasswordSubmit(values: z.infer<typeof passwordFormSchema>) {
     console.log("Password change submitted", values);
     toast({
-        title: 'Password Updated',
-        description: 'Your password has been changed successfully.',
+        title: t('admin.password_updated'),
+        description: t('admin.password_updated_desc'),
     });
     passwordForm.reset();
   }
 
   return (
     <div className="container py-8 space-y-8">
-      <h1 className="text-3xl font-bold">Your Profile</h1>
+      <h1 className="text-3xl font-bold">{t('admin.your_profile')}</h1>
       
       <Card>
         <CardHeader>
-          <CardTitle>Personal Information</CardTitle>
-          <CardDescription>Update your name and email address.</CardDescription>
+          <CardTitle>{t('admin.personal_information')}</CardTitle>
+          <CardDescription>{t('admin.update_personal_info')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...profileForm}>
@@ -88,7 +91,7 @@ export default function AdminProfilePage() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t('admin.name')}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -101,7 +104,7 @@ export default function AdminProfilePage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t('admin.email')}</FormLabel>
                     <FormControl>
                       <Input type="email" {...field} />
                     </FormControl>
@@ -109,7 +112,7 @@ export default function AdminProfilePage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit">Save Changes</Button>
+              <Button type="submit">{t('admin.save_changes')}</Button>
             </form>
           </Form>
         </CardContent>
@@ -117,8 +120,8 @@ export default function AdminProfilePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Change Password</CardTitle>
-          <CardDescription>Choose a new password.</CardDescription>
+          <CardTitle>{t('admin.change_password')}</CardTitle>
+          <CardDescription>{t('admin.choose_new_password')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...passwordForm}>
@@ -128,7 +131,7 @@ export default function AdminProfilePage() {
                 name="currentPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Current Password</FormLabel>
+                    <FormLabel>{t('admin.current_password')}</FormLabel>
                     <FormControl>
                       <Input type="password" {...field} />
                     </FormControl>
@@ -141,7 +144,7 @@ export default function AdminProfilePage() {
                 name="newPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>New Password</FormLabel>
+                    <FormLabel>{t('admin.new_password')}</FormLabel>
                     <FormControl>
                       <Input type="password" {...field} />
                     </FormControl>
@@ -154,7 +157,7 @@ export default function AdminProfilePage() {
                 name="confirmPassword"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Confirm New Password</FormLabel>
+                    <FormLabel>{t('admin.confirm_new_password')}</FormLabel>
                     <FormControl>
                       <Input type="password" {...field} />
                     </FormControl>
@@ -162,7 +165,7 @@ export default function AdminProfilePage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit">Change Password</Button>
+              <Button type="submit">{t('admin.change_password')}</Button>
             </form>
           </Form>
         </CardContent>

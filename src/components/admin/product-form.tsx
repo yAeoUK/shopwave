@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -36,6 +37,7 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getAllCategories } from '@/lib/categories';
 import { ChangeEvent } from 'react';
+import { useTranslation } from '@/contexts/language-context';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -57,6 +59,7 @@ interface ProductFormProps {
 
 export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
   const { addProduct, updateProduct } = useProducts();
+  const { t } = useTranslation();
   const isEditing = !!product;
   
   const [categories, setCategories] = React.useState<Category[]>([]);
@@ -144,9 +147,9 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEditing ? 'Edit Product' : 'Add New Product'}</DialogTitle>
+          <DialogTitle>{isEditing ? t('admin.edit_product') : t('admin.add_new_product')}</DialogTitle>
           <DialogDescription>
-            {isEditing ? 'Update the details of this product.' : 'Fill in the details for the new product.'}
+            {isEditing ? t('admin.update_product_details') : t('admin.fill_product_details')}
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 max-h-[80vh] overflow-y-auto pr-4">
@@ -157,7 +160,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t('admin.name')}</FormLabel>
                     <FormControl><Input {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -168,7 +171,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>{t('admin.description')}</FormLabel>
                     <FormControl><Textarea {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -179,7 +182,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     name="price"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Price</FormLabel>
+                        <FormLabel>{t('admin.price')}</FormLabel>
                         <FormControl><Input type="number" step="0.01" {...field} /></FormControl>
                         <FormMessage />
                     </FormItem>
@@ -191,11 +194,11 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     name="category"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Category</FormLabel>
+                        <FormLabel>{t('admin.category')}</FormLabel>
                           <Select onValueChange={handleCategoryChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select a category" />
+                                <SelectValue placeholder={t('admin.select_category')} />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -213,11 +216,11 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     name="subcategory"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Subcategory</FormLabel>
+                        <FormLabel>{t('admin.subcategory')}</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value} disabled={!selectedCategory}>
                               <FormControl>
                                   <SelectTrigger>
-                                      <SelectValue placeholder="Select subcategory" />
+                                      <SelectValue placeholder={t('admin.select_subcategory')} />
                                   </SelectTrigger>
                               </FormControl>
                               <SelectContent>
@@ -233,7 +236,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                </div>
                
               <div>
-                <FormLabel>Images</FormLabel>
+                <FormLabel>{t('admin.images')}</FormLabel>
                 <div className="space-y-4 mt-2">
                   {fields.map((field, index) => (
                     <div key={field.id} className="flex gap-2 items-end">
@@ -243,7 +246,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                             name={`imageUrls.${index}.url`}
                             render={({ field: urlField }) => (
                                 <FormItem>
-                                    <FormLabel className={cn(index !== 0 && "sr-only")}>Image</FormLabel>
+                                    <FormLabel className={cn(index !== 0 && "sr-only")}>{t('admin.image')}</FormLabel>
                                     <FormControl>
                                         <Input 
                                             type="file" 
@@ -260,8 +263,8 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                           name={`imageUrls.${index}.hint`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className={cn(index !== 0 && "sr-only")}>Hint</FormLabel>
-                              <FormControl><Input {...field} placeholder="Image hint" /></FormControl>
+                              <FormLabel className={cn(index !== 0 && "sr-only")}>{t('admin.hint')}</FormLabel>
+                              <FormControl><Input {...field} placeholder={t('admin.image_hint')} /></FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
@@ -273,6 +276,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                         size="icon"
                         onClick={() => remove(index)}
                         disabled={fields.length <= 1}
+                        aria-label={t('admin.delete')}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -285,15 +289,15 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     onClick={() => append({ url: '', hint: '' })}
                   >
                     <PlusCircle className="mr-2 h-4 w-4" />
-                    Add Image
+                    {t('admin.add_image')}
                   </Button>
                 </div>
               </div>
 
               <DialogFooter className='pt-4'>
-                <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+                <Button type="button" variant="outline" onClick={onClose}>{t('admin.cancel')}</Button>
                 <Button type="submit">
-                    {form.formState.isSubmitting ? 'Saving...' : 'Save Product'}
+                    {form.formState.isSubmitting ? t('admin.saving') : t('admin.save_product')}
                 </Button>
               </DialogFooter>
             </form>
