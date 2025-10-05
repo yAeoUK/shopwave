@@ -13,22 +13,35 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const params = useParams();
   const storeName = params.store_name as string;
+  const loginPath = `/${storeName}/admin/login`;
 
   useEffect(() => {
-    if (isAuthenticated === false && pathname !== `/${storeName}/admin/login`) { 
-      router.replace(`/${storeName}/admin/login`);
-    } else if (isAuthenticated === true && !user?.isAdmin) {
-      router.replace(`/${storeName}/admin/login`);
+    // Wait until authentication status is determined
+    if (isAuthenticated === undefined) {
+      return;
     }
-  }, [user, isAuthenticated, router, pathname, storeName]);
+
+    const isLoginPage = pathname === loginPath;
+
+    // If not authenticated, redirect to login page, unless we are already there.
+    if (!isAuthenticated && !isLoginPage) {
+      router.replace(loginPath);
+    }
+    
+    // If authenticated but not an admin, redirect to login. This handles cases where a non-admin user might have a stale session.
+    if (isAuthenticated && !user?.isAdmin) {
+       router.replace(loginPath);
+    }
+    
+  }, [isAuthenticated, user, router, pathname, loginPath]);
   
 
-  if (pathname === `/${storeName}/admin/login`) {
+  if (pathname === loginPath) {
     return <>{children}</>;
   }
 
-  // While checking auth state, show a loading skeleton.
-  if (isAuthenticated === undefined || !user?.isAdmin) {
+  // While checking auth state, or if the user is not a valid admin, show a loading skeleton.
+  if (isAuthenticated === undefined || (isAuthenticated && !user?.isAdmin)) {
     return (
        <div className="w-full h-screen flex items-center justify-center">
          <div className="flex items-center space-x-4">
@@ -42,14 +55,20 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  return (
-    <div className="flex min-h-screen">
-      <div className={cn("hidden md:block")}>
-        <AdminSidebar />
+  // Only render the admin layout for authenticated admin users
+  if (isAuthenticated && user?.isAdmin) {
+    return (
+      <div className="flex min-h-screen">
+        <div className={cn("hidden md:block")}>
+          <AdminSidebar />
+        </div>
+        <main className="flex-1 p-8 bg-muted/40">
+          {children}
+        </main>
       </div>
-      <main className="flex-1 p-8 bg-muted/40">
-        {children}
-      </main>
-    </div>
-  );
+    );
+  }
+
+  // Fallback for any other state (should not be reached often)
+  return null;
 }
