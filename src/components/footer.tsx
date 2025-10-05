@@ -13,9 +13,9 @@ function FooterContent() {
   const pathname = usePathname();
   const { settings } = useSettings();
   const { t } = useTranslation();
-  const isSaaSPage = pathname === '/saas';
+  const isSaasPage = pathname.startsWith('/saas');
 
-  if (isSaaSPage) {
+  if (isSaasPage) {
     return (
         <div className="grid gap-8 md:grid-cols-3">
         <div className="space-y-4">

@@ -24,7 +24,7 @@ export function Header() {
   const [mobileAdminNavOpen, setMobileAdminNavOpen] = useState(false);
   const { setLocale } = useLanguage();
 
-  const isSaaSPage = pathname === '/saas';
+  const isSaasPage = pathname.startsWith('/saas');
   const isAdminPage = pathname.includes('/admin');
 
   if (isAdminPage) {
@@ -57,7 +57,7 @@ export function Header() {
       <div className="container flex h-16 items-center">
         <Logo />
         <div className='ml-auto hidden md:flex'>
-          {!isSaaSPage && <NavMenu />}
+          {!isSaasPage && <NavMenu />}
         </div>
         <div className="flex flex-1 items-center justify-end space-x-4 md:flex-initial md:ml-4">
           <nav className="flex items-center space-x-2">
@@ -77,13 +77,13 @@ export function Header() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-            {!isSaaSPage && (
+            {!isSaasPage && (
               <>
                 <CartDrawer />
               </>
             )}
             <div className='md:hidden'>
-              {!isSaaSPage && <NavMenu />}
+              {!isSaasPage && <NavMenu />}
             </div>
           </nav>
         </div>

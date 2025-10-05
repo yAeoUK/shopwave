@@ -12,9 +12,10 @@ import { usePathname } from 'next/navigation';
 function LogoContent({ className }: { className?: string }) {
   const { settings } = useSettings();
   const pathname = usePathname();
-  const isSaasPage = pathname === '/saas';
+  const isSaasPage = pathname.startsWith('/saas');
   
   const href = isSaasPage ? '/saas' : `/${slugify(settings.storeName)}`;
+  const logoText = isSaasPage ? 'ShopWave' : settings.storeName;
 
   return (
      <Link
@@ -33,7 +34,7 @@ function LogoContent({ className }: { className?: string }) {
             <Waves size={20} />
         )}
       </div>
-      <span className="text-foreground">{isSaasPage ? 'ShopWave' : settings.storeName}</span>
+      <span className="text-foreground">{logoText}</span>
     </Link>
   )
 }
