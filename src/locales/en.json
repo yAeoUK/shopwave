@@ -108,6 +108,8 @@
         "update_product_details": "Update the details of this product.",
         "fill_product_details": "Fill in the details for the new product.",
         "description": "Description",
+        "category": "Category",
+        "subcategory": "Subcategory",
         "select_category": "Select a category",
         "select_subcategory": "Select subcategory",
         "images": "Images",

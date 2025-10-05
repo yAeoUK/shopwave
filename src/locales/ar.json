@@ -108,6 +108,8 @@
         "update_product_details": "تحديث تفاصيل هذا المنتج.",
         "fill_product_details": "املأ تفاصيل المنتج الجديد.",
         "description": "الوصف",
+        "category": "الفئة",
+        "subcategory": "الفئة الفرعية",
         "select_category": "اختر فئة",
         "select_subcategory": "اختر فئة فرعية",
         "images": "الصور",
