@@ -4,43 +4,6 @@ import type { Product } from './types';
 
 const API_URL = process.env.ROOT_URL;
 
-const getProductsFromStorage = (): Product[] => {
-    if (typeof window === 'undefined') {
-        return productData.products;
-    }
-    try {
-        const storedProducts = window.localStorage.getItem('products');
-        if (storedProducts) {
-            return JSON.parse(storedProducts);
-        } else {
-            const initialProducts = productData.products.map(p => ({
-                ...p,
-                // @ts-ignore
-                imageUrl: p.imageUrl || (p.imageUrls && p.imageUrls[0]?.url),
-                // @ts-ignore
-                imageHint: p.imageHint || (p.imageUrls && p.imageUrls[0]?.hint),
-                isFeatured: p.isFeatured || false,
-            }));
-            window.localStorage.setItem('products', JSON.stringify(initialProducts));
-            return initialProducts;
-        }
-    } catch (error) {
-        console.error("Failed to read products from localStorage", error);
-        return productData.products;
-    }
-};
-
-const saveProductsToStorage = (products: Product[]) => {
-    if (typeof window !== 'undefined') {
-        try {
-            window.localStorage.setItem('products', JSON.stringify(products));
-        } catch (error) {
-            console.error("Failed to save products to localStorage", error);
-        }
-    }
-}
-
-
 export async function getProducts(): Promise<Product[]> {
     const res = await fetch(`${API_URL}/products`);
     if (!res.ok) {
