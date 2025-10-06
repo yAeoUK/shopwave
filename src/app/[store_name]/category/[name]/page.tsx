@@ -2,9 +2,10 @@
 
 import { ProductCard } from '@/components/product-card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useProducts } from '@/contexts/product-context';
+import { getProducts } from '@/lib/products';
+import { Product } from '@/lib/types';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Suspense, useMemo } from 'react';
+import { Suspense, useMemo, useEffect, useState } from 'react';
 import { useTranslation } from '@/contexts/language-context';
 
 function CategoryProductGridSkeleton() {
@@ -28,7 +29,8 @@ function CategoryProductGridSkeleton() {
 }
 
 function CategoryProductGrid() {
-  const { products, isLoading } = useProducts();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const params = useParams();
   const searchParams = useSearchParams();
   const { t } = useTranslation();
@@ -39,13 +41,22 @@ function CategoryProductGrid() {
     return decodeURIComponent(name);
   }, [params.name]);
 
-  const categoryProducts = useMemo(() => {
-    let filteredProducts = products.filter(p => p.category.toLowerCase() === categoryName.toLowerCase());
-    if (subcategory) {
-        filteredProducts = filteredProducts.filter(p => p.subcategory.toLowerCase() === subcategory.toLowerCase());
+  useEffect(() => {
+    const fetchCategoryProducts = async () => {
+        setIsLoading(true);
+        const fetchedProducts = await getProducts({
+            category: categoryName,
+            subcategory: subcategory || undefined,
+        });
+        setProducts(fetchedProducts);
+        setIsLoading(false);
+    };
+
+    if(categoryName) {
+        fetchCategoryProducts();
     }
-    return filteredProducts;
-  }, [products, categoryName, subcategory]);
+  }, [categoryName, subcategory]);
+
 
   if (isLoading) {
     return <CategoryProductGridSkeleton />;
@@ -66,9 +77,9 @@ function CategoryProductGrid() {
                 {pageDescription}
             </p>
         </div>
-        {categoryProducts.length > 0 ? (
+        {products.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {categoryProducts.map(product => (
+                {products.map(product => (
                     <ProductCard key={product.id} product={product} />
                 ))}
             </div>

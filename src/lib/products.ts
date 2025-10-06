@@ -4,8 +4,20 @@ import type { Product } from './types';
 
 const API_URL = process.env.ROOT_URL;
 
-export async function getProducts(): Promise<Product[]> {
-    const res = await fetch(`${API_URL}/products`);
+type GetProductsFilters = {
+    query?: string;
+    category?: string;
+    subcategory?: string;
+};
+
+export async function getProducts(filters?: GetProductsFilters): Promise<Product[]> {
+    const url = new URL(`${API_URL}/products`);
+    if (filters) {
+        if(filters.query) url.searchParams.append('q', filters.query);
+        if(filters.category) url.searchParams.append('category', filters.category);
+        if(filters.subcategory) url.searchParams.append('subcategory', filters.subcategory);
+    }
+    const res = await fetch(url.toString());
     if (!res.ok) {
         throw new Error('Failed to fetch products');
     }

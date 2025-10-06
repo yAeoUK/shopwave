@@ -2,10 +2,10 @@
 
 import { ProductCard } from '@/components/product-card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useProducts } from '@/contexts/product-context';
+import { getProducts } from '@/lib/products';
 import { Product } from '@/lib/types';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useMemo } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from '@/contexts/language-context';
 
 function SearchResultsSkeleton() {
@@ -29,21 +29,26 @@ function SearchResultsSkeleton() {
   }
 
 function SearchResults() {
-  const { products, isLoading } = useProducts();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const searchParams = useSearchParams();
   const { t } = useTranslation();
   const query = searchParams.get('q') || '';
 
-  const filteredProducts = useMemo(() => {
-    if (!query) {
-      return [];
-    }
-    return products.filter(product =>
-      product.name.toLowerCase().includes(query.toLowerCase()) ||
-      product.description.toLowerCase().includes(query.toLowerCase()) ||
-      product.category.toLowerCase().includes(query.toLowerCase())
-    );
-  }, [products, query]);
+  useEffect(() => {
+    const fetchSearchedProducts = async () => {
+        setIsLoading(true);
+        if (query) {
+            const fetchedProducts = await getProducts({ query });
+            setProducts(fetchedProducts);
+        } else {
+            setProducts([]);
+        }
+        setIsLoading(false);
+    };
+    fetchSearchedProducts();
+  }, [query]);
+
 
   if (isLoading) {
     return <SearchResultsSkeleton />;
@@ -56,12 +61,12 @@ function SearchResults() {
           {t('store.search_results_for')} &quot;{query}&quot;
         </h1>
         <p className="mt-3 max-w-2xl mx-auto text-lg text-muted-foreground">
-          {t('store.found_matching_products', { count: filteredProducts.length })}
+          {t('store.found_matching_products', { count: products.length })}
         </p>
       </div>
-      {filteredProducts.length > 0 ? (
+      {products.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredProducts.map(product => (
+          {products.map(product => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
