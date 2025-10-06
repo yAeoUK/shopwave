@@ -1,8 +1,9 @@
 'use client';
 
-import { createContext, useContext, ReactNode, useMemo, useState } from 'react';
+import { createContext, useContext, ReactNode, useMemo } from 'react';
 import type { CartItem, Product } from '@/lib/types';
 import { useProducts } from './product-context';
+import { useLocalStorage } from '@/hooks/use-local-storage';
 
 interface CartContextType {
   cartItems: (CartItem & { product: Product | undefined })[];
@@ -17,7 +18,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cartItemsData, setCartItemsData] = useState<CartItem[]>([]);
+  const [cartItemsData, setCartItemsData] = useLocalStorage<CartItem[]>('cart-items', []);
   const { products } = useProducts();
 
   const cartItems = useMemo(() => {
