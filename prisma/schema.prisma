@@ -1,0 +1,70 @@
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id       String @id @default(cuid())
+  name     String
+  email    String @unique
+  password String // In a real app, this should be a hash
+  isAdmin  Boolean @default(false)
+}
+
+model StoreSettings {
+  id               String @id @default(cuid())
+  storeName        String @default("ShopWave")
+  storeDescription String @default("A taste of excellence, delivered to your door.")
+  storeIconUrl     String @default("")
+  googleMapsLink   String @default("https://maps.google.com")
+  contactEmail     String @default("contact@shopwave.com")
+  contactPhone     String @default("+1 (234) 567-890")
+  address          String @default("123 Main St, Anytown, USA")
+  twitter          String @default("https://x.com/shopwave")
+  facebook         String @default("https://facebook.com/shopwave")
+  instagram        String @default("https://instagram.com/shopwave")
+  linkedin         String @default("https://linkedin.com/company/shopwave")
+
+  @@map("settings")
+}
+
+model Category {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  products      Product[]
+  subcategories Subcategory[]
+}
+
+model Subcategory {
+  id         String   @id @default(cuid())
+  name       String
+  products   Product[]
+  Category   Category? @relation(fields: [categoryId], references: [id])
+  categoryId String?
+}
+
+model ImageUrl {
+  id        String  @id @default(cuid())
+  url       String
+  hint      String
+  Product   Product? @relation(fields: [productId], references: [id])
+  productId String?
+}
+
+model Product {
+  id            String       @id @default(cuid())
+  name          String
+  description   String
+  price         Float
+  imageUrls     ImageUrl[]
+  category      Category     @relation(fields: [categoryId], references: [id])
+  categoryId    String
+  subcategory   Subcategory  @relation(fields: [subcategoryId], references: [id])
+  subcategoryId String
+  isFeatured    Boolean      @default(false)
+}

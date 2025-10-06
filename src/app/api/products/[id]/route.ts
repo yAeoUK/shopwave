@@ -1,44 +1,83 @@
 
 import { NextResponse } from 'next/server';
-import { type Product } from '@/lib/types';
-import initialProducts from '@/lib/placeholder-images.json';
-
-// This is a simplified in-memory store.
-// In a real application, you'd use a database.
-let products: Product[] = initialProducts.products;
+import prisma from '@/lib/db';
 
 export async function GET(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const product = products.find(p => p.id === params.id);
-  if (product) {
-    return NextResponse.json(product);
+  try {
+    const product = await prisma.product.findUnique({
+      where: { id: params.id },
+      include: { imageUrls: true, category: true, subcategory: true },
+    });
+    if (product) {
+      const formattedProduct = {
+        ...product,
+        category: product.category.name,
+        subcategory: product.subcategory.name,
+      };
+      return NextResponse.json(formattedProduct);
+    }
+    return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+  } catch(e) {
+    return NextResponse.json({ error: 'Product not found' }, { status: 404 });
   }
-  return NextResponse.json({ error: 'Product not found' }, { status: 404 });
 }
 
 export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const updates = await request.json();
-  const productIndex = products.findIndex(p => p.id === params.id);
-  if (productIndex !== -1) {
-    products[productIndex] = { ...products[productIndex], ...updates };
-    return NextResponse.json(products[productIndex]);
+  const { imageUrls, category, subcategory, ...updates } = await request.json();
+
+  try {
+    const categoryRecord = await prisma.category.findUnique({ where: { name: category } });
+    if (!categoryRecord) throw new Error(`Category ${category} not found.`);
+    
+    const subcategoryRecord = await prisma.subcategory.findFirst({ where: { name: subcategory, categoryId: categoryRecord.id } });
+    if (!subcategoryRecord) throw new Error(`Subcategory ${subcategory} not found in category ${category}.`);
+
+    await prisma.product.update({
+        where: { id: params.id },
+        data: { imageUrls: { deleteMany: {} } } // Clear old images
+    });
+
+    const updatedProduct = await prisma.product.update({
+      where: { id: params.id },
+      data: {
+        ...updates,
+        categoryId: categoryRecord.id,
+        subcategoryId: subcategoryRecord.id,
+        imageUrls: {
+          create: imageUrls.map(({ url, hint }: {url: string, hint: string}) => ({ url, hint })),
+        },
+      },
+      include: { imageUrls: true, category: true, subcategory: true },
+    });
+
+    const formattedProduct = {
+      ...updatedProduct,
+      category: updatedProduct.category.name,
+      subcategory: updatedProduct.subcategory.name
+    };
+
+    return NextResponse.json(formattedProduct);
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 400 });
   }
-  return NextResponse.json({ error: 'Product not found' }, { status: 404 });
 }
 
 export async function DELETE(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const productIndex = products.findIndex(p => p.id === params.id);
-  if (productIndex !== -1) {
-    products.splice(productIndex, 1);
+  try {
+    await prisma.product.delete({
+      where: { id: params.id },
+    });
     return NextResponse.json({ message: 'Product deleted' }, { status: 200 });
+  } catch (error) {
+    return NextResponse.json({ error: 'Product not found' }, { status: 404 });
   }
-  return NextResponse.json({ error: 'Product not found' }, { status: 404 });
 }

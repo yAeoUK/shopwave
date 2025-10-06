@@ -1,49 +1,80 @@
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { type Product } from '@/lib/types';
-import initialProducts from '@/lib/placeholder-images.json';
-
-let products: Product[] = initialProducts.products;
+import prisma from '@/lib/db';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const query = searchParams.get('q');
-  const category = searchParams.get('category');
-  const subcategory = searchParams.get('subcategory');
+  const categoryName = searchParams.get('category');
+  const subcategoryName = searchParams.get('subcategory');
 
-  let filteredProducts = products;
+  const where: any = {};
 
-  if (category) {
-    filteredProducts = filteredProducts.filter(
-      p => p.category.toLowerCase() === category.toLowerCase()
-    );
+  if (categoryName) {
+    where.category = { name: categoryName };
   }
   
-  if (subcategory) {
-    filteredProducts = filteredProducts.filter(
-      p => p.subcategory.toLowerCase() === subcategory.toLowerCase()
-    );
+  if (subcategoryName) {
+    where.subcategory = { name: subcategoryName };
   }
 
   if (query) {
-    filteredProducts = filteredProducts.filter(
-      p =>
-        p.name.toLowerCase().includes(query.toLowerCase()) ||
-        p.description.toLowerCase().includes(query.toLowerCase()) ||
-        p.category.toLowerCase().includes(query.toLowerCase()) ||
-        p.subcategory.toLowerCase().includes(query.toLowerCase())
-    );
+    where.OR = [
+      { name: { contains: query, mode: 'insensitive' } },
+      { description: { contains: query, mode: 'insensitive' } },
+      { category: { name: { contains: query, mode: 'insensitive' } } },
+      { subcategory: { name: { contains: query, mode: 'insensitive' } } }
+    ];
   }
 
-  return NextResponse.json(filteredProducts);
+  const products = await prisma.product.findMany({
+    where,
+    include: {
+      imageUrls: true,
+      category: true,
+      subcategory: true,
+    },
+  });
+
+  const formattedProducts = products.map(p => ({
+    ...p,
+    category: p.category.name,
+    subcategory: p.subcategory.name,
+  }))
+
+  return NextResponse.json(formattedProducts);
 }
 
 export async function POST(request: Request) {
-  const newProductData = await request.json();
-  const newProduct: Product = {
-    id: (products.length + 1).toString(),
-    ...newProductData,
-  };
-  products.push(newProduct);
-  return NextResponse.json(newProduct, { status: 201 });
+  const { imageUrls, category, subcategory, ...productData } = await request.json();
+
+  try {
+    const categoryRecord = await prisma.category.findUnique({ where: { name: category } });
+    if (!categoryRecord) throw new Error(`Category ${category} not found.`);
+    
+    const subcategoryRecord = await prisma.subcategory.findFirst({ where: { name: subcategory, categoryId: categoryRecord.id } });
+    if (!subcategoryRecord) throw new Error(`Subcategory ${subcategory} not found in category ${category}.`);
+
+    const newProduct = await prisma.product.create({
+      data: {
+        ...productData,
+        category: { connect: { id: categoryRecord.id } },
+        subcategory: { connect: { id: subcategoryRecord.id } },
+        imageUrls: {
+          create: imageUrls,
+        },
+      },
+       include: { imageUrls: true, category: true, subcategory: true },
+    });
+
+    const formattedProduct = {
+      ...newProduct,
+      category: newProduct.category.name,
+      subcategory: newProduct.subcategory.name
+    }
+
+    return NextResponse.json(formattedProduct, { status: 201 });
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 400 });
+  }
 }
