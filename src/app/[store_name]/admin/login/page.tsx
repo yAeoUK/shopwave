@@ -15,30 +15,37 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import Link from 'next/link';
 import { useAuth } from '@/contexts/auth-context';
 import { Logo } from '@/components/logo';
 import { useTranslation } from '@/contexts/language-context';
+import { useState } from 'react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircle } from 'lucide-react';
 
 const formSchema = z.object({
-  credential: z.string().min(1, { message: 'Please enter your email or phone number.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
 export default function AdminLoginPage() {
   const { login } = useAuth();
   const { t } = useTranslation();
+  const [error, setError] = useState<string | null>(null);
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      credential: 'admin@shopwave.com',
+      email: 'admin@shopwave.com',
       password: 'password',
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    login(values.credential);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setError(null);
+    const result = await login(values.email, values.password);
+    if (!result.success) {
+      setError(result.message || 'Login failed. Please check your credentials.');
+    }
   }
 
   return (
@@ -54,9 +61,16 @@ export default function AdminLoginPage() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              {error && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Login Error</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
               <FormField
                 control={form.control}
-                name="credential"
+                name="email"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('admin.email')}</FormLabel>
@@ -80,8 +94,8 @@ export default function AdminLoginPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full">
-                {t('admin.login')}
+              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? 'Logging in...' : t('admin.login')}
               </Button>
             </form>
           </Form>

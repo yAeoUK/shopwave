@@ -1,65 +1,110 @@
 
 'use client';
 
-import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
-import { useRouter, useParams } from 'next/navigation';
+import { useRouter, useParams, usePathname } from 'next/navigation';
 import { slugify } from '@/lib/utils';
 import { useSettings } from './settings-context';
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string) => void;
+  login: (email: string, password?: string) => Promise<{ success: boolean; message?: string }>;
   logout: () => void;
   isAuthenticated: boolean | undefined;
+  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const adminUser: User = {
-  id: '1',
-  name: 'Admin User',
-  email: 'admin@shopwave.com',
-  isAdmin: true,
-};
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const params = useParams();
+  const pathname = usePathname();
   const { settings } = useSettings();
 
-  useEffect(() => {
-    // In a real app, you'd verify a session/token here.
-    // For this demo, we assume the user is logged out on refresh.
-    setIsAuthenticated(!!user && user.isAdmin);
-  }, [user]);
-
-  const login = (email: string) => {
-    const storeName = params.store_name as string;
-    // This simulates a backend API call for authentication
-    if (email.toLowerCase() === adminUser.email) {
-      setUser(adminUser);
-      setIsAuthenticated(true);
-      router.push(`/${storeName}/admin`);
-    } else {
-      alert('Invalid credentials');
+  const fetchUser = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/user');
+      if (res.ok) {
+        const userData = await res.json();
+        setUser(userData);
+        setIsAuthenticated(true);
+      } else {
+        setUser(null);
+        setIsAuthenticated(false);
+      }
+    } catch (error) {
       setUser(null);
       setIsAuthenticated(false);
+      console.error('Failed to fetch user', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUser();
+  }, [fetchUser]);
+
+  const login = async (email: string, password?: string) => {
+    const storeName = params.store_name as string;
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (res.ok) {
+        const userData = await res.json();
+        setUser(userData);
+        setIsAuthenticated(true);
+        router.push(`/${storeName}/admin`);
+        return { success: true };
+      } else {
+        const errorData = await res.json();
+        setUser(null);
+        setIsAuthenticated(false);
+        return { success: false, message: errorData.message || 'Invalid credentials' };
+      }
+    } catch (error) {
+      console.error('Login failed', error);
+      return { success: false, message: 'An unexpected error occurred.' };
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     const storeName = slugify(settings.storeName);
-    // This simulates logging out from the backend
-    setUser(null);
-    setIsAuthenticated(false);
-    router.push(`/${storeName}/admin/login`);
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (error) {
+      console.error('Logout failed', error);
+    } finally {
+      setUser(null);
+      setIsAuthenticated(false);
+      router.push(`/${storeName}/admin/login`);
+    }
   };
 
+  useEffect(() => {
+    if (isLoading) return; // Don't redirect while checking auth state
+    
+    const storeName = params.store_name as string;
+    const loginPath = `/${storeName}/admin/login`;
+    const isLoginPage = pathname === loginPath;
+
+    if (!isAuthenticated && !isLoginPage && pathname.includes('/admin')) {
+      router.replace(loginPath);
+    }
+
+  }, [isAuthenticated, isLoading, router, pathname, params.store_name]);
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, isAuthenticated }}>
+    <AuthContext.Provider value={{ user, login, logout, isAuthenticated, isLoading }}>
       {children}
     </AuthContext.Provider>
   );
