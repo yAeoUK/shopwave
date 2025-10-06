@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  env: {
+    ROOT_URL: process.env.ROOT_URL,
+  }
 };
 
 export default nextConfig;
