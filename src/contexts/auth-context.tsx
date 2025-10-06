@@ -1,9 +1,9 @@
+
 'use client';
 
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { User } from '@/lib/types';
 import { useRouter, useParams } from 'next/navigation';
-import { useLocalStorage } from '@/hooks/use-local-storage';
 import { slugify } from '@/lib/utils';
 import { useSettings } from './settings-context';
 
@@ -24,36 +24,35 @@ const adminUser: User = {
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useLocalStorage<User | null>('admin-user', null);
+  const [user, setUser] = useState<User | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | undefined>(undefined);
   const router = useRouter();
   const params = useParams();
   const { settings } = useSettings();
 
   useEffect(() => {
-    // This simulates checking a token from local storage on mount
-    const timer = setTimeout(() => {
-        // In a real app, you'd verify a token here.
-        setIsAuthenticated(!!user && user.isAdmin);
-    }, 200);
-    return () => clearTimeout(timer);
+    // In a real app, you'd verify a session/token here.
+    // For this demo, we assume the user is logged out on refresh.
+    setIsAuthenticated(!!user && user.isAdmin);
   }, [user]);
 
   const login = (email: string) => {
     const storeName = params.store_name as string;
+    // This simulates a backend API call for authentication
     if (email.toLowerCase() === adminUser.email) {
       setUser(adminUser);
       setIsAuthenticated(true);
       router.push(`/${storeName}/admin`);
     } else {
-      // In a real app, you'd show an error message.
-      // For this demo, we'll just deny login.
       alert('Invalid credentials');
+      setUser(null);
+      setIsAuthenticated(false);
     }
   };
 
   const logout = () => {
     const storeName = slugify(settings.storeName);
+    // This simulates logging out from the backend
     setUser(null);
     setIsAuthenticated(false);
     router.push(`/${storeName}/admin/login`);
