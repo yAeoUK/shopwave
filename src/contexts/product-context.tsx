@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Product } from '@/lib/types';
@@ -35,8 +36,11 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   };
 
   const updateProduct = async (id: string, updates: Partial<Product>) => {
-    await apiUpdateProduct(id, updates);
-    await fetchProducts();
+    const product = products.find(p => p.id === id);
+    if(product) {
+        await apiUpdateProduct(id, { ...product, ...updates });
+        await fetchProducts();
+    }
   };
 
   const deleteProduct = async (id: string) => {
