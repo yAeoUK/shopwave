@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -50,7 +51,7 @@ export function NavMenu() {
 
   const featuredProducts = useMemo(() => {
     if (isLoading) return [];
-    return products.slice(0, 2);
+    return products.filter(p => p.isFeatured).slice(0, 2);
   }, [products, isLoading]);
 
   const ListItem = React.forwardRef<React.ElementRef<'a'>, React.ComponentPropsWithoutRef<'a'>>(
