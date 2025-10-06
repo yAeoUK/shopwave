@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ProductCard } from '@/components/product-card';
@@ -65,7 +66,7 @@ function ProductGrid() {
   const storeName = params.store_name as string;
   const { t } = useTranslation();
 
-  const featuredProducts = useMemo(() => products.slice(0, 4), [products]);
+  const featuredProducts = useMemo(() => products.filter(p => p.isFeatured), [products]);
   const latestProducts = useMemo(() => products.slice(-4).reverse(), [products]);
 
   const productsByCategory = useMemo(() => {

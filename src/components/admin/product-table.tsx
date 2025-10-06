@@ -21,6 +21,7 @@ import { ProductForm } from './product-form';
 import type { Product } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
 import { useTranslation } from '@/contexts/language-context';
+import { Switch } from '@/components/ui/switch';
 
 function ProductTableSkeleton() {
   return (
@@ -42,7 +43,7 @@ function ProductTableSkeleton() {
 }
 
 export function ProductTable() {
-  const { products, isLoading } = useProducts();
+  const { products, isLoading, updateProduct } = useProducts();
   const { t } = useTranslation();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -56,6 +57,11 @@ export function ProductTable() {
     setEditingProduct(product);
     setIsFormOpen(true);
   };
+  
+  const handleFeatureToggle = async (product: Product) => {
+    await updateProduct(product.id, { isFeatured: !product.isFeatured });
+  };
+
 
   return (
     <>
@@ -80,6 +86,7 @@ export function ProductTable() {
                 <TableHead>{t('admin.name')}</TableHead>
                 <TableHead>{t('admin.category')}</TableHead>
                 <TableHead className="hidden md:table-cell">{t('admin.price')}</TableHead>
+                <TableHead>{t('admin.featured')}</TableHead>
                 <TableHead>
                   <span className="sr-only">{t('admin.actions')}</span>
                 </TableHead>
@@ -88,7 +95,7 @@ export function ProductTable() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={5}>
+                  <TableCell colSpan={6}>
                     <ProductTableSkeleton />
                   </TableCell>
                 </TableRow>
@@ -111,13 +118,20 @@ export function ProductTable() {
                     </TableCell>
                     <TableCell className="hidden md:table-cell">${product.price.toFixed(2)}</TableCell>
                     <TableCell>
+                      <Switch
+                        checked={product.isFeatured}
+                        onCheckedChange={() => handleFeatureToggle(product)}
+                        aria-label={t('admin.toggle_featured')}
+                      />
+                    </TableCell>
+                    <TableCell>
                         <ProductTableActions product={product} onEdit={handleEditProduct} />
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="h-24 text-center">
+                  <TableCell colSpan={6} className="h-24 text-center">
                     {t('admin.no_products_found')}
                   </TableCell>
                 </TableRow>

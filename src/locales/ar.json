@@ -87,7 +87,7 @@
         "new_password": "كلمة المرور الجديدة",
         "confirm_new_password": "تأكيد كلمة المرور الجديدة",
         "manage_categories": "إدارة الفئات",
-        "manage_categories_desc": "إضافة أو تعديل أو حذف الفئات والفئات الفرعية لمتجرك.",
+        "manage_categories_desc": "إضافة أو تعديل أو حذف الفئات والفئات الفرعية لمتجerk.",
         "new_category_name": "اسم الفئة الجديدة",
         "add_category": "إضافة فئة",
         "edit": "تعديل",
@@ -108,8 +108,6 @@
         "update_product_details": "تحديث تفاصيل هذا المنتج.",
         "fill_product_details": "املأ تفاصيل المنتج الجديد.",
         "description": "الوصف",
-        "category": "الفئة",
-        "subcategory": "الفئة الفرعية",
         "select_category": "اختر فئة",
         "select_subcategory": "اختر فئة فرعية",
         "images": "الصور",
@@ -139,7 +137,12 @@
         "password_updated": "تم تحديث كلمة المرور",
         "password_updated_desc": "تم تغيير كلمة المرور الخاصة بك بنجاح.",
         "settings_saved": "تم حفظ الإعدادات",
-        "settings_saved_desc": "تم تحديث إعدادات متجرك بنجاح."
+        "settings_saved_desc": "تم تحديث إعدادات متجerk بنجاح.",
+        "category": "الفئة",
+        "subcategory": "الفئة الفرعية",
+        "featured": "مميزة",
+        "toggle_featured": "تبديل حالة التمييز",
+        "featured_product": "منتج مميز"
     },
     "nav": {
         "home": "الرئيسية",

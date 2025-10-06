@@ -9,6 +9,7 @@ let products: Product[] = productData.products.map(p => ({
     imageUrl: p.imageUrl || (p.imageUrls && p.imageUrls[0]?.url),
     // @ts-ignore
     imageHint: p.imageHint || (p.imageUrls && p.imageUrls[0]?.hint),
+    isFeatured: p.isFeatured || false,
 }));
 
 // Simulate a database delay
@@ -22,6 +23,7 @@ export async function getProducts(): Promise<Product[]> {
       imageUrl: p.imageUrl || (p.imageUrls && p.imageUrls[0]?.url),
       // @ts-ignore
       imageHint: p.imageHint || (p.imageUrls && p.imageUrls[0]?.hint),
+      isFeatured: p.isFeatured || false,
   }));
 }
 
@@ -35,6 +37,7 @@ export async function getProductById(id: string): Promise<Product | undefined> {
     imageUrl: product.imageUrl || (product.imageUrls && product.imageUrls[0]?.url),
     // @ts-ignore
     imageHint: product.imageHint || (product.imageUrls && product.imageUrls[0]?.hint),
+    isFeatured: product.isFeatured || false,
   }
 }
 
@@ -42,7 +45,7 @@ export async function addProduct(product: Omit<Product, 'id'>): Promise<Product>
   await delay(100);
   const newProduct: Product = {
     ...product,
-    id: (products.length + 1).toString(), // Simple ID generation
+    id: (products.length + 1 + Math.random()).toString(), // Simple ID generation
   };
   products.push(newProduct);
   return newProduct;

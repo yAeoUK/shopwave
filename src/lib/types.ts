@@ -6,6 +6,7 @@ export type Product = {
   imageUrls: { url: string; hint: string }[];
   category: string;
   subcategory: string;
+  isFeatured: boolean;
 };
 
 export type CartItem = {

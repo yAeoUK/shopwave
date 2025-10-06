@@ -108,8 +108,6 @@
         "update_product_details": "Update the details of this product.",
         "fill_product_details": "Fill in the details for the new product.",
         "description": "Description",
-        "category": "Category",
-        "subcategory": "Subcategory",
         "select_category": "Select a category",
         "select_subcategory": "Select subcategory",
         "images": "Images",
@@ -139,7 +137,12 @@
         "password_updated": "Password Updated",
         "password_updated_desc": "Your password has been changed successfully.",
         "settings_saved": "Settings Saved",
-        "settings_saved_desc": "Your store settings have been updated successfully."
+        "settings_saved_desc": "Your store settings have been updated successfully.",
+        "category": "Category",
+        "subcategory": "Subcategory",
+        "featured": "Featured",
+        "toggle_featured": "Toggle featured status",
+        "featured_product": "Featured Product"
     },
     "nav": {
         "home": "Home",

@@ -38,6 +38,7 @@ import { cn } from '@/lib/utils';
 import { getAllCategories } from '@/lib/categories';
 import { ChangeEvent } from 'react';
 import { useTranslation } from '@/contexts/language-context';
+import { Switch } from '../ui/switch';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -45,6 +46,7 @@ const formSchema = z.object({
   price: z.coerce.number().min(0.01, { message: 'Price must be greater than 0.' }),
   category: z.string().min(1, { message: 'Category is required.' }),
   subcategory: z.string().min(1, { message: 'Subcategory is required.' }),
+  isFeatured: z.boolean(),
   imageUrls: z.array(z.object({
     url: z.string().min(1, { message: 'Please upload an image.' }),
     hint: z.string().min(2, { message: 'Image hint is required.' }),
@@ -88,6 +90,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
       price: 0,
       category: '',
       subcategory: '',
+      isFeatured: false,
       imageUrls: [{ url: 'https://picsum.photos/seed/new/600/400', hint: 'new product' }],
     },
   });
@@ -109,6 +112,7 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
               price: 0,
               category: '',
               subcategory: '',
+              isFeatured: false,
               imageUrls: [{ url: 'https://picsum.photos/seed/new/600/400', hint: 'new product' }],
           });
           setSelectedCategory(undefined);
@@ -234,6 +238,25 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
                     )}
                   />
                </div>
+
+                <FormField
+                    control={form.control}
+                    name="isFeatured"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                            <div className="space-y-0.5">
+                                <FormLabel>{t('admin.featured_product')}</FormLabel>
+                                <FormMessage />
+                            </div>
+                            <FormControl>
+                                <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                        </FormItem>
+                    )}
+                />
                
               <div>
                 <FormLabel>{t('admin.images')}</FormLabel>
