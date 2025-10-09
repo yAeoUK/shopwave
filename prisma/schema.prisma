@@ -1,36 +1,46 @@
-
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
   provider = "prisma-client-js"
 }
 
-model User {
-  id       String @id @default(cuid())
-  name     String
-  email    String @unique
-  password String // In a real app, this should be a hash
-  isAdmin  Boolean @default(false)
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
-model StoreSettings {
-  id               String @id @default(cuid())
-  storeName        String @default("ShopWave")
-  storeDescription String @default("A taste of excellence, delivered to your door.")
-  storeIconUrl     String @default("")
-  googleMapsLink   String @default("https://maps.google.com")
-  contactEmail     String @default("contact@shopwave.com")
-  contactPhone     String @default("+1 (234) 567-890")
-  address          String @default("123 Main St, Anytown, USA")
-  twitter          String @default("https://x.com/shopwave")
-  facebook         String @default("https://facebook.com/shopwave")
-  instagram        String @default("https://instagram.com/shopwave")
-  linkedin         String @default("https://linkedin.com/company/shopwave")
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  isAdmin   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
-  @@map("settings")
+model Product {
+  id            String      @id @default(cuid())
+  name          String
+  description   String
+  price         Float
+  isFeatured    Boolean     @default(false)
+  imageUrls     ProductImage[]
+  category      Category    @relation(fields: [categoryId], references: [id])
+  categoryId    String
+  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
+  subcategoryId String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  url       String
+  hint      String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
 }
 
 model Category {
@@ -38,33 +48,33 @@ model Category {
   name          String        @unique
   products      Product[]
   subcategories Subcategory[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 }
 
 model Subcategory {
-  id         String   @id @default(cuid())
+  id         String     @id @default(cuid())
   name       String
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String
   products   Product[]
-  Category   Category? @relation(fields: [categoryId], references: [id])
-  categoryId String?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@unique([name, categoryId])
 }
 
-model ImageUrl {
-  id        String  @id @default(cuid())
-  url       String
-  hint      String
-  Product   Product? @relation(fields: [productId], references: [id])
-  productId String?
-}
-
-model Product {
-  id            String       @id @default(cuid())
-  name          String
-  description   String
-  price         Float
-  imageUrls     ImageUrl[]
-  category      Category     @relation(fields: [categoryId], references: [id])
-  categoryId    String
-  subcategory   Subcategory  @relation(fields: [subcategoryId], references: [id])
-  subcategoryId String
-  isFeatured    Boolean      @default(false)
+model StoreSettings {
+    id String @id @default(cuid())
+    storeName String @default("ShopWave")
+    storeDescription String @default("Your one-stop shop for the latest and greatest products.")
+    storeIconUrl String @default("")
+    googleMapsLink String @default("")
+    contactEmail String @default("contact@shopwave.com")
+    contactPhone String @default("+1 123 456 7890")
+    address String @default("123 Main St, Anytown USA")
+    twitter String @default("")
+    facebook String @default("")
+    instagram String @default("")
+    linkedin String @default("")
 }
