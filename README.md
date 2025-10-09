@@ -1,8 +1,32 @@
-# Firebase Studio
+# ShopWave E-commerce Starter
 
-This is a NextJS starter in Firebase Studio.
+This is a Next.js starter project for an e-commerce application, built with Firebase Studio. It features a full-stack setup with a storefront, an admin panel, and a backend powered by Next.js API Routes and Prisma.
 
-To get started, take a look at src/app/page.tsx.
+## Running the Project
+
+To get your development environment running, follow these steps:
+
+1.  **Install Dependencies**: Open your terminal and run the following command to install all the necessary packages.
+    ```bash
+    npm install
+    ```
+
+2.  **Apply Database Migrations**: This project uses Prisma with a SQLite database. The following command will create the database file and set up the tables based on the schema defined in `prisma/schema.prisma`.
+    ```bash
+    npx prisma migrate dev
+    ```
+
+3.  **Seed the Database**: To populate your new database with initial product and category data, run the seed script.
+    ```bash
+    npm run db:seed
+    ```
+
+4.  **Run the Development Server**: Now you can start the application.
+    ```bash
+    npm run dev
+    ```
+
+Your storefront will be available at `http://localhost:9002/shopwave`, and the admin panel will be at `http://localhost:9002/shopwave/admin`.
 
 ## Database
 
