@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { type User } from '@/lib/types';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/db';
+import { slugify } from '@/lib/utils';
 
 function encodeSession(user: User): string {
     const sessionData = JSON.stringify(user);
@@ -10,10 +11,27 @@ function encodeSession(user: User): string {
 }
 
 export async function POST(request: Request) {
-  const { email, password } = await request.json();
+  const { email, password, storeName } = await request.json();
+
+  if (!storeName) {
+    return NextResponse.json({ message: 'Store name is required' }, { status: 400 });
+  }
+
+  const slugifiedStoreName = slugify(storeName);
 
   const adminUser = await prisma.user.findFirst({
-    where: { email: email.toLowerCase() }
+    where: { 
+      email: email.toLowerCase(),
+      store: {
+        name: {
+          equals: slugifiedStoreName,
+          mode: 'insensitive'
+        }
+      }
+    },
+    include: {
+      store: true
+    }
   });
 
   if (adminUser && adminUser.password === password) { // In a real app, use bcrypt.compare
@@ -21,7 +39,8 @@ export async function POST(request: Request) {
         id: adminUser.id,
         name: adminUser.name,
         email: adminUser.email,
-        isAdmin: adminUser.isAdmin
+        isAdmin: adminUser.isAdmin,
+        storeId: adminUser.storeId
     };
 
     const sessionCookie = encodeSession(sessionUser);
@@ -36,5 +55,5 @@ export async function POST(request: Request) {
     return NextResponse.json(sessionUser);
   }
 
-  return NextResponse.json({ message: 'Invalid email or password' }, { status: 401 });
+  return NextResponse.json({ message: 'Invalid email or password for this store' }, { status: 401 });
 }

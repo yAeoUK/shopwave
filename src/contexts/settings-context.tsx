@@ -2,6 +2,8 @@
 'use client';
 
 import { createContext, useContext, ReactNode, useState, useEffect, useCallback } from 'react';
+import { useParams } from 'next/navigation';
+import { useAuth } from './auth-context';
 
 export type StoreSettings = {
     storeName: string;
@@ -43,9 +45,9 @@ const defaultSettings: StoreSettings = {
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
-async function getSettings(): Promise<StoreSettings> {
+async function getSettings(storeName: string): Promise<StoreSettings> {
     try {
-        const res = await fetch(`/api/settings`);
+        const res = await fetch(`/api/settings?store=${storeName}`);
         if (!res.ok) {
             return defaultSettings;
         }
@@ -55,11 +57,12 @@ async function getSettings(): Promise<StoreSettings> {
     }
 }
 
-async function saveSettings(settings: StoreSettings): Promise<StoreSettings | null> {
+async function saveSettings(settings: StoreSettings, storeId: string): Promise<StoreSettings | null> {
+    const payload = { ...settings, storeId };
     const res = await fetch(`/api/settings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(settings),
+        body: JSON.stringify(payload),
     });
     if (!res.ok) {
         return null;
@@ -71,13 +74,17 @@ async function saveSettings(settings: StoreSettings): Promise<StoreSettings | nu
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<StoreSettings>(defaultSettings);
   const [isLoading, setIsLoading] = useState(true);
+  const params = useParams();
+  const storeName = params.store_name as string;
+  const { user } = useAuth();
   
   const fetchSettings = useCallback(async () => {
+    if (!storeName) return;
     setIsLoading(true);
-    const fetchedSettings = await getSettings();
+    const fetchedSettings = await getSettings(storeName);
     setSettings(fetchedSettings);
     setIsLoading(false);
-  }, []);
+  }, [storeName]);
 
   useEffect(() => {
     fetchSettings();
@@ -85,9 +92,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
 
   const updateSettings = async (newSettings: Partial<StoreSettings>) => {
+    if (!user?.storeId) return;
     const updated = { ...settings, ...newSettings };
     setSettings(updated); // Optimistic update
-    const result = await saveSettings(updated);
+    const result = await saveSettings(updated, user.storeId);
     if (result) {
         setSettings(result); // Sync with server response
     } else {

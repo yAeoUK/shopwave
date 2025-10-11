@@ -33,6 +33,8 @@ import {
 } from '@/lib/categories';
 import type { Category } from '@/lib/types';
 import { useTranslation } from '@/contexts/language-context';
+import { useAuth } from '@/contexts/auth-context';
+import { useParams } from 'next/navigation';
 
 export function CategoryManager() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -44,19 +46,23 @@ export function CategoryManager() {
   const [editingSubcategoryName, setEditingSubcategoryName] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<{ type: 'category' | 'subcategory'; id: string; name: string; parentId?: string } | null>(null);
   const { t } = useTranslation();
-
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+  const { user } = useAuth();
+  const params = useParams();
+  const storeName = params.store_name as string;
 
   const fetchCategories = async () => {
-    const fetchedCategories = await getAllCategories();
+    if (!storeName) return;
+    const fetchedCategories = await getAllCategories(storeName);
     setCategories(fetchedCategories);
   };
 
+  useEffect(() => {
+    fetchCategories();
+  }, [storeName]);
+
   const handleAddCategory = async () => {
-    if (newCategoryName.trim()) {
-      await addCategory(newCategoryName);
+    if (newCategoryName.trim() && user?.storeId) {
+      await addCategory(newCategoryName, user.storeId);
       setNewCategoryName('');
       fetchCategories();
     }
@@ -64,16 +70,16 @@ export function CategoryManager() {
 
   const handleAddSubcategory = async (categoryId: string) => {
     const subcategoryName = newSubcategoryNames[categoryId];
-    if (subcategoryName && subcategoryName.trim()) {
-      await addSubcategory(categoryId, subcategoryName);
+    if (subcategoryName && subcategoryName.trim() && user?.storeId) {
+      await addSubcategory(categoryId, subcategoryName, user.storeId);
       setNewSubcategoryNames({ ...newSubcategoryNames, [categoryId]: '' });
       fetchCategories();
     }
   };
   
   const handleUpdateCategory = async (categoryId: string) => {
-    if (editingCategoryName.trim()) {
-        await updateCategory(categoryId, editingCategoryName);
+    if (editingCategoryName.trim() && user?.storeId) {
+        await updateCategory(categoryId, editingCategoryName, user.storeId);
         setEditingCategoryId(null);
         setEditingCategoryName('');
         fetchCategories();
@@ -81,8 +87,8 @@ export function CategoryManager() {
   }
 
   const handleUpdateSubcategory = async (categoryId: string, subcategoryId: string) => {
-      if (editingSubcategoryName.trim()) {
-          await updateSubcategory(categoryId, subcategoryId, editingSubcategoryName);
+      if (editingSubcategoryName.trim() && user?.storeId) {
+          await updateSubcategory(categoryId, subcategoryId, editingSubcategoryName, user.storeId);
           setEditingSubcategoryId(null);
           setEditingSubcategoryName('');
           fetchCategories();
@@ -102,11 +108,11 @@ export function CategoryManager() {
   }
 
   const handleDelete = async () => {
-    if (deleteTarget) {
+    if (deleteTarget && user?.storeId) {
       if (deleteTarget.type === 'category') {
-        await deleteCategory(deleteTarget.id);
+        await deleteCategory(deleteTarget.id, user.storeId);
       } else if (deleteTarget.type === 'subcategory' && deleteTarget.parentId) {
-        await deleteSubcategory(deleteTarget.parentId, deleteTarget.id);
+        await deleteSubcategory(deleteTarget.parentId, deleteTarget.id, user.storeId);
       }
       fetchCategories();
       setDeleteTarget(null);

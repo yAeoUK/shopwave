@@ -2,6 +2,9 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/db';
 
+// This route seems to be unused now, but keeping for potential direct-ID access patterns.
+// Operations should preferably go through /api/stores/[storeName]/... for security.
+
 export async function PUT(request: Request, { params }: { params: { id: string } }) {
     const { name } = await request.json();
     try {

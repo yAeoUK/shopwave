@@ -48,22 +48,22 @@ export default function RootLayout({
         <Suspense fallback={null}>
             <LoadingBar />
         </Suspense>
-        <SettingsProvider>
-          <AuthProvider>
-            <ProductProvider>
-              <CartProvider>
-                <LanguageProvider>
-                  <AppDirection>
-                    <Header />
-                    <main className="flex-1">{children}</main>
-                    <Footer />
-                    <Toaster />
-                  </AppDirection>
-                </LanguageProvider>
-              </CartProvider>
-            </ProductProvider>
-          </AuthProvider>
-        </SettingsProvider>
+        <LanguageProvider>
+          <SettingsProvider>
+            <AuthProvider>
+              <ProductProvider>
+                <CartProvider>
+                    <AppDirection>
+                      <Header />
+                      <main className="flex-1">{children}</main>
+                      <Footer />
+                      <Toaster />
+                    </AppDirection>
+                </CartProvider>
+              </ProductProvider>
+            </AuthProvider>
+          </SettingsProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

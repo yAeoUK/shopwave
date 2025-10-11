@@ -4,8 +4,6 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { useRouter, useParams, usePathname } from 'next/navigation';
-import { slugify } from '@/lib/utils';
-import { useSettings } from './settings-context';
 
 interface AuthContextType {
   user: User | null;
@@ -24,7 +22,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const params = useParams();
   const pathname = usePathname();
-  const { settings } = useSettings();
 
   const fetchUser = useCallback(async () => {
     try {
@@ -56,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, storeName }),
       });
 
       if (res.ok) {
@@ -78,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    const storeName = slugify(settings.storeName);
+    const storeName = params.store_name as string;
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch (error) {
@@ -86,7 +83,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setUser(null);
       setIsAuthenticated(false);
-      router.push(`/${storeName}/admin/login`);
+      if (storeName) {
+        router.push(`/${storeName}/admin/login`);
+      } else {
+        router.push('/');
+      }
     }
   };
 
@@ -94,10 +95,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (isLoading) return; // Don't redirect while checking auth state
     
     const storeName = params.store_name as string;
+    if (!storeName) return;
+
     const loginPath = `/${storeName}/admin/login`;
     const isLoginPage = pathname === loginPath;
 
-    if (!isAuthenticated && !isLoginPage && pathname.includes('/admin')) {
+    if (!isAuthenticated && !isLoginPage && pathname.includes(`/${storeName}/admin`)) {
       router.replace(loginPath);
     }
 

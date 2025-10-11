@@ -8,6 +8,7 @@ export type Product = {
   category: string;
   subcategory: string;
   isFeatured: boolean;
+  storeId: string;
 };
 
 export type CartItem = {
@@ -20,10 +21,12 @@ export type User = {
   name: string;
   email: string;
   isAdmin: boolean;
+  storeId: string;
 };
 
 export type Category = {
   id: string;
   name: string;
   subcategories: { id: string; name: string }[];
+  storeId: string;
 };

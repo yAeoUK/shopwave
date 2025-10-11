@@ -4,11 +4,23 @@ import prisma from '@/lib/db';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
+  const storeName = searchParams.get('store');
   const query = searchParams.get('q');
   const categoryName = searchParams.get('category');
   const subcategoryName = searchParams.get('subcategory');
 
-  const where: any = {};
+  if (!storeName) {
+    return NextResponse.json({ error: 'Store name is required' }, { status: 400 });
+  }
+  
+  const where: any = {
+    store: {
+      name: {
+        equals: storeName,
+        mode: 'insensitive'
+      }
+    }
+  };
 
   if (categoryName) {
     where.category = { name: categoryName };
@@ -30,14 +42,14 @@ export async function GET(request: NextRequest) {
   const products = await prisma.product.findMany({
     where,
     include: {
-      imageUrls: true,
-      category: true,
-      subcategory: true,
+      category: { select: { name: true } },
+      subcategory: { select: { name: true } },
     },
   });
 
   const formattedProducts = products.map(p => ({
     ...p,
+    imageUrls: p.imageUrls.map(img => JSON.parse(img as string)),
     category: p.category.name,
     subcategory: p.subcategory.name,
   }))
@@ -46,11 +58,15 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: Request) {
-  const { imageUrls, category, subcategory, ...productData } = await request.json();
+  const { imageUrls, category, subcategory, storeId, ...productData } = await request.json();
+
+  if (!storeId) {
+    return NextResponse.json({ error: 'storeId is required' }, { status: 400 });
+  }
 
   try {
-    const categoryRecord = await prisma.category.findUnique({ where: { name: category } });
-    if (!categoryRecord) throw new Error(`Category ${category} not found.`);
+    const categoryRecord = await prisma.category.findFirst({ where: { name: category, storeId: storeId } });
+    if (!categoryRecord) throw new Error(`Category ${category} not found in this store.`);
     
     const subcategoryRecord = await prisma.subcategory.findFirst({ where: { name: subcategory, categoryId: categoryRecord.id } });
     if (!subcategoryRecord) throw new Error(`Subcategory ${subcategory} not found in category ${category}.`);
@@ -58,17 +74,20 @@ export async function POST(request: Request) {
     const newProduct = await prisma.product.create({
       data: {
         ...productData,
+        store: { connect: { id: storeId } },
         category: { connect: { id: categoryRecord.id } },
         subcategory: { connect: { id: subcategoryRecord.id } },
-        imageUrls: {
-          create: imageUrls,
-        },
+        imageUrls: imageUrls.map((img: any) => JSON.stringify(img)),
       },
-       include: { imageUrls: true, category: true, subcategory: true },
+       include: { 
+         category: { select: { name: true } },
+         subcategory: { select: { name: true } }
+       },
     });
 
     const formattedProduct = {
       ...newProduct,
+      imageUrls: newProduct.imageUrls.map(img => JSON.parse(img as string)),
       category: newProduct.category.name,
       subcategory: newProduct.subcategory.name
     }

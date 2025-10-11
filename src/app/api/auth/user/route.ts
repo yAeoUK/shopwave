@@ -24,7 +24,7 @@ export async function GET() {
 
   const user = decodeSession(sessionCookie.value);
 
-  if (user) {
+  if (user && user.storeId) {
     return NextResponse.json(user);
   }
 

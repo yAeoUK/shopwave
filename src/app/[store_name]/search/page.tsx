@@ -1,10 +1,11 @@
+
 'use client';
 
 import { ProductCard } from '@/components/product-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getProducts } from '@/lib/products';
 import { Product } from '@/lib/types';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from '@/contexts/language-context';
 
@@ -32,14 +33,16 @@ function SearchResults() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const searchParams = useSearchParams();
+  const params = useParams();
+  const storeName = params.store_name as string;
   const { t } = useTranslation();
   const query = searchParams.get('q') || '';
 
   useEffect(() => {
     const fetchSearchedProducts = async () => {
         setIsLoading(true);
-        if (query) {
-            const fetchedProducts = await getProducts({ query });
+        if (query && storeName) {
+            const fetchedProducts = await getProducts({ store: storeName, query });
             setProducts(fetchedProducts);
         } else {
             setProducts([]);
@@ -47,7 +50,7 @@ function SearchResults() {
         setIsLoading(false);
     };
     fetchSearchedProducts();
-  }, [query]);
+  }, [query, storeName]);
 
 
   if (isLoading) {

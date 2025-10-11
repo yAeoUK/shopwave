@@ -9,11 +9,16 @@ export async function GET(
   try {
     const product = await prisma.product.findUnique({
       where: { id: params.id },
-      include: { imageUrls: true, category: true, subcategory: true },
+      include: { 
+        category: { select: { name: true } },
+        subcategory: { select: { name: true } }
+      },
     });
+
     if (product) {
       const formattedProduct = {
         ...product,
+        imageUrls: product.imageUrls.map(img => JSON.parse(img as string)),
         category: product.category.name,
         subcategory: product.subcategory.name,
       };
@@ -29,19 +34,18 @@ export async function PUT(
   request: Request,
   { params }: { params: { id: string } }
 ) {
-  const { imageUrls, category, subcategory, ...updates } = await request.json();
+  const { imageUrls, category, subcategory, storeId, ...updates } = await request.json();
 
   try {
-    const categoryRecord = await prisma.category.findUnique({ where: { name: category } });
+    const categoryRecord = await prisma.category.findFirst({ 
+      where: { name: category, storeId: storeId } 
+    });
     if (!categoryRecord) throw new Error(`Category ${category} not found.`);
     
-    const subcategoryRecord = await prisma.subcategory.findFirst({ where: { name: subcategory, categoryId: categoryRecord.id } });
-    if (!subcategoryRecord) throw new Error(`Subcategory ${subcategory} not found in category ${category}.`);
-
-    await prisma.product.update({
-        where: { id: params.id },
-        data: { imageUrls: { deleteMany: {} } } // Clear old images
+    const subcategoryRecord = await prisma.subcategory.findFirst({ 
+      where: { name: subcategory, categoryId: categoryRecord.id } 
     });
+    if (!subcategoryRecord) throw new Error(`Subcategory ${subcategory} not found in category ${category}.`);
 
     const updatedProduct = await prisma.product.update({
       where: { id: params.id },
@@ -49,15 +53,17 @@ export async function PUT(
         ...updates,
         categoryId: categoryRecord.id,
         subcategoryId: subcategoryRecord.id,
-        imageUrls: {
-          create: imageUrls.map(({ url, hint }: {url: string, hint: string}) => ({ url, hint })),
-        },
+        imageUrls: imageUrls.map((img: any) => JSON.stringify(img)),
       },
-      include: { imageUrls: true, category: true, subcategory: true },
+      include: { 
+        category: { select: { name: true } },
+        subcategory: { select: { name: true } }
+      },
     });
 
     const formattedProduct = {
       ...updatedProduct,
+      imageUrls: updatedProduct.imageUrls.map(img => JSON.parse(img as string)),
       category: updatedProduct.category.name,
       subcategory: updatedProduct.subcategory.name
     };

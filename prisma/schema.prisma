@@ -1,13 +1,24 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
 
 generator client {
   provider = "prisma-client-js"
 }
 
-datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+model Store {
+  id       String @id @default(cuid())
+  name     String @unique
+  
+  users     User[]
+  products  Product[]
+  categories Category[]
+  settings StoreSettings?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model User {
@@ -18,63 +29,70 @@ model User {
   isAdmin   Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  store   Store  @relation(fields: [storeId], references: [id])
+  storeId String
 }
 
 model Product {
-  id            String      @id @default(cuid())
+  id            String   @id @default(cuid())
   name          String
   description   String
   price         Float
-  isFeatured    Boolean     @default(false)
-  imageUrls     ProductImage[]
-  category      Category    @relation(fields: [categoryId], references: [id])
+  isFeatured    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  imageUrls     Json[]
+
+  category      Category @relation(fields: [categoryId], references: [id])
   categoryId    String
+
   subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
   subcategoryId String
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-}
 
-model ProductImage {
-  id        String   @id @default(cuid())
-  url       String
-  hint      String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  productId String
+  store         Store    @relation(fields: [storeId], references: [id])
+  storeId       String
 }
 
 model Category {
-  id            String        @id @default(cuid())
-  name          String        @unique
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   products      Product[]
   subcategories Subcategory[]
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+
+  store   Store  @relation(fields: [storeId], references: [id])
+  storeId String
 }
 
 model Subcategory {
-  id         String     @id @default(cuid())
-  name       String
-  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  categoryId String
-  products   Product[]
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@unique([name, categoryId])
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String
+
+  products Product[]
 }
 
 model StoreSettings {
-    id String @id @default(cuid())
-    storeName String @default("ShopWave")
-    storeDescription String @default("Your one-stop shop for the latest and greatest products.")
-    storeIconUrl String @default("")
-    googleMapsLink String @default("")
-    contactEmail String @default("contact@shopwave.com")
-    contactPhone String @default("+1 123 456 7890")
-    address String @default("123 Main St, Anytown USA")
-    twitter String @default("")
-    facebook String @default("")
-    instagram String @default("")
-    linkedin String @default("")
+  id               String  @id @default(cuid())
+  storeName        String? @default("ShopWave")
+  storeDescription String? @default("Your one-stop shop for the latest and greatest products.")
+  storeIconUrl     String?
+  contactEmail     String?
+  contactPhone     String?
+  address          String?
+  googleMapsLink   String?
+  twitter          String?
+  facebook         String?
+  instagram        String?
+  linkedin         String?
+
+  store   Store  @relation(fields: [storeId], references: [id])
+  storeId String @unique
 }

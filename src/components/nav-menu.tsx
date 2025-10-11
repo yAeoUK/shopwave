@@ -14,7 +14,7 @@ import { useProducts } from '@/contexts/product-context';
 import { cn, slugify } from '@/lib/utils';
 import Link from 'next/link';
 import * as React from 'react';
-import { useMemo } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { ProductCard } from './product-card';
 import { Skeleton } from './ui/skeleton';
 import { Menu, X } from 'lucide-react';
@@ -26,6 +26,9 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { useParams } from 'next/navigation';
 import { useTranslation } from '@/contexts/language-context';
+import { getAllCategories } from '@/lib/categories';
+import type { Category as CategoryType } from '@/lib/types';
+
 
 export function NavMenu() {
   const { products, isLoading } = useProducts();
@@ -34,20 +37,18 @@ export function NavMenu() {
   const params = useParams();
   const { t } = useTranslation();
   const storeName = params.store_name as string;
+  const [categories, setCategories] = useState<CategoryType[]>([]);
 
-  const categories = useMemo(() => {
-    const categoryMap = new Map<string, Set<string>>();
-    products.forEach(p => {
-        if (!categoryMap.has(p.category)) {
-            categoryMap.set(p.category, new Set());
+  useEffect(() => {
+    async function fetchCategories() {
+        if(storeName) {
+            const fetchedCategories = await getAllCategories(storeName);
+            setCategories(fetchedCategories);
         }
-        categoryMap.get(p.category)!.add(p.subcategory);
-    });
-    return Array.from(categoryMap.entries()).map(([category, subcategories]) => ({
-        name: category,
-        subcategories: Array.from(subcategories),
-    }));
-  }, [products]);
+    }
+    fetchCategories();
+  }, [storeName]);
+
 
   const featuredProducts = useMemo(() => {
     if (isLoading) return [];
@@ -122,13 +123,13 @@ export function NavMenu() {
                             <AccordionContent>
                                 <ul className="space-y-2 pl-4">
                                 {category.subcategories.map(subcategory => (
-                                  <li key={subcategory}>
+                                  <li key={subcategory.name}>
                                     <Link
-                                      href={`/${storeName}/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory)}`}
+                                      href={`/${storeName}/category/${encodeURIComponent(category.name)}?subcategory=${encodeURIComponent(subcategory.name)}`}
                                       className="block py-2 text-muted-foreground hover:text-foreground"
                                       onClick={() => setMobileMenuOpen(false)}
                                     >
-                                      {subcategory}
+                                      {subcategory.name}
                                     </Link>
                                   </li>
                                 ))}

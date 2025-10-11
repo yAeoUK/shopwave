@@ -1,3 +1,4 @@
+
 'use client';
 
 import { ProductCard } from '@/components/product-card';
@@ -35,6 +36,7 @@ function CategoryProductGrid() {
   const searchParams = useSearchParams();
   const { t } = useTranslation();
   const subcategory = searchParams.get('subcategory');
+  const storeName = params.store_name as string;
 
   const categoryName = useMemo(() => {
     const name = params.name as string;
@@ -44,7 +46,9 @@ function CategoryProductGrid() {
   useEffect(() => {
     const fetchCategoryProducts = async () => {
         setIsLoading(true);
+        if (!storeName) return;
         const fetchedProducts = await getProducts({
+            store: storeName,
             category: categoryName,
             subcategory: subcategory || undefined,
         });
@@ -55,7 +59,7 @@ function CategoryProductGrid() {
     if(categoryName) {
         fetchCategoryProducts();
     }
-  }, [categoryName, subcategory]);
+  }, [categoryName, subcategory, storeName]);
 
 
   if (isLoading) {
