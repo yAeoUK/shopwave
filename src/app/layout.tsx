@@ -49,8 +49,8 @@ export default function RootLayout({
             <LoadingBar />
         </Suspense>
         <LanguageProvider>
-          <SettingsProvider>
-            <AuthProvider>
+          <AuthProvider>
+            <SettingsProvider>
               <ProductProvider>
                 <CartProvider>
                     <AppDirection>
@@ -61,8 +61,8 @@ export default function RootLayout({
                     </AppDirection>
                 </CartProvider>
               </ProductProvider>
-            </AuthProvider>
-          </SettingsProvider>
+            </SettingsProvider>
+          </AuthProvider>
         </LanguageProvider>
       </body>
     </html>
