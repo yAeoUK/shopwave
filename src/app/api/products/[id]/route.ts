@@ -18,9 +18,9 @@ export async function GET(
     if (product) {
       const formattedProduct = {
         ...product,
-        imageUrls: product.imageUrls.map(img => JSON.parse(img as string)),
+        imageUrls: JSON.parse(product.imageUrls as string), // Parse the string
         category: product.category.name,
-        subcategory: product.subcategory.name,
+        subcategory: product.subcategory?.name,
       };
       return NextResponse.json(formattedProduct);
     }
@@ -37,13 +37,13 @@ export async function PUT(
   const { imageUrls, category, subcategory, storeId, ...updates } = await request.json();
 
   try {
-    const categoryRecord = await prisma.category.findFirst({ 
-      where: { name: category, storeId: storeId } 
+    const categoryRecord = await prisma.category.findUnique({ 
+      where: { name_storeId: { name: category, storeId: storeId } }
     });
     if (!categoryRecord) throw new Error(`Category ${category} not found.`);
     
-    const subcategoryRecord = await prisma.subcategory.findFirst({ 
-      where: { name: subcategory, categoryId: categoryRecord.id } 
+    const subcategoryRecord = await prisma.subcategory.findUnique({ 
+      where: { name_categoryId: { name: subcategory, categoryId: categoryRecord.id } }
     });
     if (!subcategoryRecord) throw new Error(`Subcategory ${subcategory} not found in category ${category}.`);
 
@@ -53,7 +53,7 @@ export async function PUT(
         ...updates,
         categoryId: categoryRecord.id,
         subcategoryId: subcategoryRecord.id,
-        imageUrls: imageUrls.map((img: any) => JSON.stringify(img)),
+        imageUrls: JSON.stringify(imageUrls), // Stringify the array
       },
       include: { 
         category: { select: { name: true } },
@@ -63,7 +63,7 @@ export async function PUT(
 
     const formattedProduct = {
       ...updatedProduct,
-      imageUrls: updatedProduct.imageUrls.map(img => JSON.parse(img as string)),
+      imageUrls: JSON.parse(updatedProduct.imageUrls as string), // Parse the string
       category: updatedProduct.category.name,
       subcategory: updatedProduct.subcategory.name
     };

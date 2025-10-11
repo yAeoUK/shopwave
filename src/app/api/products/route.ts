@@ -1,6 +1,7 @@
 
 import { NextResponse, type NextRequest } from 'next/server';
 import prisma from '@/lib/db';
+import { slugify } from '@/lib/utils';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -14,9 +15,9 @@ export async function GET(request: NextRequest) {
   }
   
   const where: any = {
-    store: {
+    storeSettings: {
       storeName: {
-        equals: storeName,
+        equals: slugify(storeName),
         mode: 'insensitive'
       }
     }
@@ -49,9 +50,9 @@ export async function GET(request: NextRequest) {
 
   const formattedProducts = products.map(p => ({
     ...p,
-    imageUrls: p.imageUrls.map(img => JSON.parse(img as string)),
+    imageUrls: JSON.parse(p.imageUrls as string), // Parse the string
     category: p.category.name,
-    subcategory: p.subcategory.name,
+    subcategory: p.subcategory?.name,
   }))
 
   return NextResponse.json(formattedProducts);
@@ -65,19 +66,23 @@ export async function POST(request: Request) {
   }
 
   try {
-    const categoryRecord = await prisma.category.findFirst({ where: { name: category, storeId: storeId } });
+    const categoryRecord = await prisma.category.findUnique({ 
+        where: { name_storeId: { name: category, storeId: storeId } }
+    });
     if (!categoryRecord) throw new Error(`Category ${category} not found in this store.`);
     
-    const subcategoryRecord = await prisma.subcategory.findFirst({ where: { name: subcategory, categoryId: categoryRecord.id } });
+    const subcategoryRecord = await prisma.subcategory.findUnique({ 
+        where: { name_categoryId: { name: subcategory, categoryId: categoryRecord.id } }
+    });
     if (!subcategoryRecord) throw new Error(`Subcategory ${subcategory} not found in category ${category}.`);
 
     const newProduct = await prisma.product.create({
       data: {
         ...productData,
-        store: { connect: { id: storeId } },
+        storeSettings: { connect: { id: storeId } },
         category: { connect: { id: categoryRecord.id } },
         subcategory: { connect: { id: subcategoryRecord.id } },
-        imageUrls: imageUrls.map((img: any) => JSON.stringify(img)),
+        imageUrls: JSON.stringify(imageUrls), // Stringify the array
       },
        include: { 
          category: { select: { name: true } },
@@ -87,7 +92,7 @@ export async function POST(request: Request) {
 
     const formattedProduct = {
       ...newProduct,
-      imageUrls: newProduct.imageUrls.map(img => JSON.parse(img as string)),
+      imageUrls: JSON.parse(newProduct.imageUrls as string), // Parse the string
       category: newProduct.category.name,
       subcategory: newProduct.subcategory.name
     }
