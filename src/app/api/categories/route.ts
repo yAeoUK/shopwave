@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   const categories = await prisma.category.findMany({
     where: {
       store: {
-        name: {
+        storeName: {
           equals: storeName,
           mode: 'insensitive'
         }

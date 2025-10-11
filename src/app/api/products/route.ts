@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   
   const where: any = {
     store: {
-      name: {
+      storeName: {
         equals: storeName,
         mode: 'insensitive'
       }

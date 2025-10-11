@@ -3,26 +3,20 @@ import { NextResponse, NextRequest } from 'next/server';
 import prisma from '@/lib/db';
 
 async function getSettingsByStore(storeName: string) {
-    let settings = await prisma.storeSettings.findFirst({
+    let settings = await prisma.storeSettings.findUnique({
         where: {
-            store: {
-                name: {
-                    equals: storeName,
-                    mode: 'insensitive'
-                }
-            }
+            storeName: storeName
         }
     });
 
     if (!settings) {
-        const store = await prisma.store.findUnique({ where: { name: storeName } });
-        if (store) {
-            settings = await prisma.storeSettings.create({
-                data: {
-                    storeId: store.id,
-                }
-            });
-        }
+        // This case should ideally not be hit if stores are created properly.
+        // But as a fallback, we can create one.
+        settings = await prisma.storeSettings.create({
+            data: {
+                storeName: storeName,
+            }
+        });
     }
     return settings;
 }
@@ -39,7 +33,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Settings not found' }, { status: 404 });
   }
 
-  const { id, storeId, ...rest } = settings;
+  const { id, ...rest } = settings;
   const formattedSettings = {
       ...rest,
       social: {
@@ -61,7 +55,7 @@ export async function POST(request: NextRequest) {
   }
 
   const currentSettings = await prisma.storeSettings.findUnique({
-      where: { storeId }
+      where: { id: storeId }
   });
 
   if (!currentSettings) {

@@ -7,33 +7,10 @@ async function main() {
     console.log(`Start seeding ...`)
 
     // Create a default store
-    const store = await prisma.store.upsert({
-        where: { name: 'ShopWave' },
+    const settings = await prisma.storeSettings.upsert({
+        where: { storeName: 'ShopWave' },
         update: {},
         create: {
-            name: 'ShopWave',
-        }
-    });
-
-    // Create Admin User linked to the store
-    await prisma.user.upsert({
-        where: { email: 'admin@shopwave.com' },
-        update: {},
-        create: {
-            email: 'admin@shopwave.com',
-            name: 'Admin User',
-            password: 'password', // In a real app, hash this!
-            isAdmin: true,
-            storeId: store.id,
-        },
-    });
-
-    // Create settings linked to the store
-     await prisma.storeSettings.upsert({
-        where: { storeId: store.id },
-        update: {},
-        create: {
-            storeId: store.id,
             storeName: 'ShopWave',
             storeDescription: 'A taste of excellence, delivered to your door. Explore our menu and place your order.',
             storeIconUrl: '',
@@ -47,6 +24,22 @@ async function main() {
             linkedin: 'https://linkedin.com/company/shopwave'
         }
     });
+
+    // Create Admin User linked to the store
+    await prisma.user.upsert({
+        where: { email: 'admin@shopwave.com' },
+        update: {
+            storeId: settings.id
+        },
+        create: {
+            email: 'admin@shopwave.com',
+            name: 'Admin User',
+            password: 'password', // In a real app, hash this!
+            isAdmin: true,
+            storeId: settings.id,
+        },
+    });
+
 
     console.log(`Seeding finished.`)
 }

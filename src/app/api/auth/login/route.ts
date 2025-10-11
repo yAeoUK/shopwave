@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     where: { 
       email: email.toLowerCase(),
       store: {
-        name: {
+        storeName: {
           equals: slugifiedStoreName,
           mode: 'insensitive'
         }

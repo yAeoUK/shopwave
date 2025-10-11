@@ -5,20 +5,7 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
-}
-
-model Store {
-  id       String @id @default(cuid())
-  name     String @unique
-  
-  users     User[]
-  products  Product[]
-  categories Category[]
-  settings StoreSettings?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  provider = "nextjs-studio"
 }
 
 model User {
@@ -30,28 +17,34 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  store   Store  @relation(fields: [storeId], references: [id])
   storeId String
+  store   StoreSettings @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
 }
 
 model Product {
-  id            String   @id @default(cuid())
-  name          String
-  description   String
-  price         Float
-  isFeatured    Boolean  @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  imageUrls     Json[]
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  imageUrls   Json
+  isFeatured  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  category      Category @relation(fields: [categoryId], references: [id])
+  storeId String
+  store   StoreSettings @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
   categoryId    String
+  category      Category @relation(fields: [categoryId], references: [id])
 
-  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
   subcategoryId String
+  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
 
-  store         Store    @relation(fields: [storeId], references: [id])
-  storeId       String
+  @@index([storeId])
+  @@index([categoryId])
+  @@index([subcategoryId])
 }
 
 model Category {
@@ -60,39 +53,46 @@ model Category {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  storeId String
+  store   StoreSettings @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
   products      Product[]
   subcategories Subcategory[]
 
-  store   Store  @relation(fields: [storeId], references: [id])
-  storeId String
+  @@unique([name, storeId])
+  @@index([storeId])
 }
 
 model Subcategory {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  name       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
   categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  products   Product[]
 
-  products Product[]
+  @@unique([name, categoryId])
+  @@index([categoryId])
 }
 
 model StoreSettings {
-  id               String  @id @default(cuid())
-  storeName        String? @default("ShopWave")
-  storeDescription String? @default("Your one-stop shop for the latest and greatest products.")
-  storeIconUrl     String?
-  contactEmail     String?
-  contactPhone     String?
-  address          String?
-  googleMapsLink   String?
-  twitter          String?
-  facebook         String?
-  instagram        String?
-  linkedin         String?
+  id                 String  @id @default(cuid())
+  storeName          String  @unique
+  storeDescription   String?
+  storeIconUrl       String?
+  contactEmail       String?
+  contactPhone       String?
+  address            String?
+  googleMapsLink     String?
+  twitter            String?
+  facebook           String?
+  instagram          String?
+  linkedin           String?
 
-  store   Store  @relation(fields: [storeId], references: [id])
-  storeId String @unique
+  users      User[]
+  products   Product[]
+  categories Category[]
 }
