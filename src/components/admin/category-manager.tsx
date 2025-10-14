@@ -35,6 +35,7 @@ import type { Category } from '@/lib/types';
 import { useTranslation } from '@/contexts/language-context';
 import { useAuth } from '@/contexts/auth-context';
 import { useParams } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
 
 export function CategoryManager() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -49,11 +50,20 @@ export function CategoryManager() {
   const { user } = useAuth();
   const params = useParams();
   const storeName = params.store_name as string;
+  const { toast } = useToast();
 
   const fetchCategories = async () => {
     if (!storeName) return;
-    const fetchedCategories = await getAllCategories(storeName);
-    setCategories(fetchedCategories);
+    try {
+      const fetchedCategories = await getAllCategories(storeName);
+      setCategories(fetchedCategories);
+    } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to load categories",
+            description: e.message || "There was a problem fetching category data.",
+        });
+    }
   };
 
   useEffect(() => {
@@ -62,36 +72,72 @@ export function CategoryManager() {
 
   const handleAddCategory = async () => {
     if (newCategoryName.trim() && user?.storeId) {
-      await addCategory(newCategoryName, user.storeId);
-      setNewCategoryName('');
-      fetchCategories();
+      try {
+        await addCategory(newCategoryName, user.storeId);
+        setNewCategoryName('');
+        fetchCategories();
+        toast({ title: "Category added", description: `"${newCategoryName}" has been created.` });
+      } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to add category",
+            description: e.message || "An unexpected error occurred.",
+        });
+      }
     }
   };
 
   const handleAddSubcategory = async (categoryId: string) => {
     const subcategoryName = newSubcategoryNames[categoryId];
     if (subcategoryName && subcategoryName.trim() && user?.storeId) {
-      await addSubcategory(categoryId, subcategoryName, user.storeId);
-      setNewSubcategoryNames({ ...newSubcategoryNames, [categoryId]: '' });
-      fetchCategories();
+      try {
+        await addSubcategory(categoryId, subcategoryName, user.storeId);
+        setNewSubcategoryNames({ ...newSubcategoryNames, [categoryId]: '' });
+        fetchCategories();
+        toast({ title: "Subcategory added", description: `"${subcategoryName}" has been created.` });
+      } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to add subcategory",
+            description: e.message || "An unexpected error occurred.",
+        });
+      }
     }
   };
   
   const handleUpdateCategory = async (categoryId: string) => {
     if (editingCategoryName.trim() && user?.storeId) {
+      try {
         await updateCategory(categoryId, editingCategoryName, user.storeId);
         setEditingCategoryId(null);
         setEditingCategoryName('');
         fetchCategories();
+        toast({ title: "Category updated" });
+      } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to update category",
+            description: e.message || "An unexpected error occurred.",
+        });
+      }
     }
   }
 
   const handleUpdateSubcategory = async (categoryId: string, subcategoryId: string) => {
       if (editingSubcategoryName.trim() && user?.storeId) {
+        try {
           await updateSubcategory(categoryId, subcategoryId, editingSubcategoryName, user.storeId);
           setEditingSubcategoryId(null);
           setEditingSubcategoryName('');
           fetchCategories();
+          toast({ title: "Subcategory updated" });
+        } catch (e: any) {
+            toast({
+                variant: "destructive",
+                title: "Failed to update subcategory",
+                description: e.message || "An unexpected error occurred.",
+            });
+        }
       }
   }
   
@@ -109,13 +155,22 @@ export function CategoryManager() {
 
   const handleDelete = async () => {
     if (deleteTarget && user?.storeId) {
-      if (deleteTarget.type === 'category') {
-        await deleteCategory(deleteTarget.id, user.storeId);
-      } else if (deleteTarget.type === 'subcategory' && deleteTarget.parentId) {
-        await deleteSubcategory(deleteTarget.parentId, deleteTarget.id, user.storeId);
+      try {
+        if (deleteTarget.type === 'category') {
+          await deleteCategory(deleteTarget.id, user.storeId);
+        } else if (deleteTarget.type === 'subcategory' && deleteTarget.parentId) {
+          await deleteSubcategory(deleteTarget.parentId, deleteTarget.id, user.storeId);
+        }
+        fetchCategories();
+        setDeleteTarget(null);
+        toast({ title: `${deleteTarget.type.charAt(0).toUpperCase() + deleteTarget.type.slice(1)} deleted` });
+      } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: `Failed to delete ${deleteTarget.type}`,
+            description: e.message || "An unexpected error occurred.",
+        });
       }
-      fetchCategories();
-      setDeleteTarget(null);
     }
   };
 

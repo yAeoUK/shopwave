@@ -6,6 +6,7 @@ import { getProducts, addProduct as apiAddProduct, updateProduct as apiUpdatePro
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { useAuth } from './auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 interface ProductContextType {
   products: Product[];
@@ -22,38 +23,81 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const params = useParams();
   const { user } = useAuth();
+  const { toast } = useToast();
   const storeName = params.store_name as string;
 
   const fetchProducts = useCallback(async () => {
     if (!storeName) return;
     setIsLoading(true);
-    const fetchedProducts = await getProducts({ store: storeName });
-    setProducts(fetchedProducts);
-    setIsLoading(false);
-  }, [storeName]);
+    try {
+        const fetchedProducts = await getProducts({ store: storeName });
+        setProducts(fetchedProducts);
+    } catch(e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to load products",
+            description: e.message || "There was a problem with the network.",
+        });
+    } finally {
+        setIsLoading(false);
+    }
+  }, [storeName, toast]);
 
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
 
   const addProduct = async (productData: Omit<Product, 'id' | 'storeId'>) => {
-    if (!user?.storeId) return;
-    await apiAddProduct({ ...productData, storeId: user.storeId });
-    await fetchProducts();
+    if (!user?.storeId) {
+        toast({ variant: "destructive", title: "Authentication error", description: "You must be logged in to add a product."});
+        return;
+    };
+    try {
+        await apiAddProduct({ ...productData, storeId: user.storeId });
+        await fetchProducts();
+        toast({ title: "Product added", description: `"${productData.name}" has been successfully created.` });
+    } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to add product",
+            description: e.message || "An unexpected error occurred.",
+        });
+    }
   };
 
   const updateProduct = async (id: string, updates: Partial<Product>) => {
-    if (!user?.storeId) return;
+    if (!user?.storeId) {
+        toast({ variant: "destructive", title: "Authentication error", description: "You must be logged in to update a product."});
+        return;
+    };
     const product = products.find(p => p.id === id);
     if(product) {
-        await apiUpdateProduct(id, { ...product, ...updates, storeId: user.storeId });
-        await fetchProducts();
+        try {
+            await apiUpdateProduct(id, { ...product, ...updates, storeId: user.storeId });
+            await fetchProducts();
+            toast({ title: "Product updated", description: `"${product.name}" has been successfully updated.` });
+        } catch (e: any) {
+            toast({
+                variant: "destructive",
+                title: "Failed to update product",
+                description: e.message || "An unexpected error occurred.",
+            });
+        }
     }
   };
 
   const deleteProduct = async (id: string) => {
-    await apiDeleteProduct(id);
-    await fetchProducts();
+    try {
+        await apiDeleteProduct(id);
+        await fetchProducts();
+        toast({ title: "Product deleted", description: "The product has been successfully deleted." });
+    } catch (e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to delete product",
+            description: e.message || "An unexpected error occurred.",
+        });
+    }
   };
 
   return (

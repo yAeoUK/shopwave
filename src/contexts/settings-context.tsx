@@ -4,6 +4,7 @@
 import { createContext, useContext, ReactNode, useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import { useAuth } from './auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 export type StoreSettings = {
     storeName: string;
@@ -46,36 +47,26 @@ const defaultSettings: StoreSettings = {
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
 async function getSettings(storeName: string): Promise<StoreSettings> {
-    try {
-        const res = await fetch(`/api/settings?store=${storeName}`);
-        if (!res.ok) {
-            const errorData = await res.json().catch(() => ({ message: 'Failed to fetch settings' }));
-            throw new Error(errorData.message);
-        }
-        return res.json();
-    } catch (e: any) {
-        console.error('getSettings error:', e.message);
-        return defaultSettings;
+    const res = await fetch(`/api/settings?store=${storeName}`);
+    if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ message: 'Failed to fetch settings' }));
+        throw new Error(errorData.message);
     }
+    return res.json();
 }
 
 async function saveSettings(settings: StoreSettings, storeId: string): Promise<StoreSettings> {
     const payload = { ...settings, storeId };
-    try {
-        const res = await fetch(`/api/settings`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        });
-        if (!res.ok) {
-            const errorData = await res.json().catch(() => ({ message: 'Failed to save settings' }));
-            throw new Error(errorData.message);
-        }
-        return res.json();
-    } catch (e: any) {
-        console.error('saveSettings error:', e.message);
-        throw new Error(`Network error: ${e.message}`);
+    const res = await fetch(`/api/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ message: 'Failed to save settings' }));
+        throw new Error(errorData.message);
     }
+    return res.json();
 }
 
 
@@ -85,17 +76,29 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const params = useParams();
   const storeName = params.store_name as string;
   const { user } = useAuth();
+  const { toast } = useToast();
   
   const fetchSettings = useCallback(async () => {
     if (!storeName) {
+        setSettings(defaultSettings);
         setIsLoading(false);
         return;
     };
     setIsLoading(true);
-    const fetchedSettings = await getSettings(storeName);
-    setSettings(fetchedSettings);
-    setIsLoading(false);
-  }, [storeName]);
+    try {
+        const fetchedSettings = await getSettings(storeName);
+        setSettings(fetchedSettings);
+    } catch(e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to load settings",
+            description: e.message,
+        });
+        setSettings(defaultSettings); // Fallback to default on error
+    } finally {
+        setIsLoading(false);
+    }
+  }, [storeName, toast]);
 
   useEffect(() => {
     fetchSettings();
@@ -103,19 +106,22 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
 
   const updateSettings = async (newSettings: Partial<StoreSettings>) => {
-    if (!user?.storeId) return;
+    if (!user?.storeId) {
+        toast({ variant: "destructive", title: "Authentication Error", description: "You need to be logged in to change settings."});
+        return;
+    };
     const updated = { ...settings, ...newSettings };
     setSettings(updated); // Optimistic update
     try {
         const result = await saveSettings(updated, user.storeId);
-        if (result) {
-            setSettings(result); // Sync with server response
-        } else {
-            // Handle error, maybe revert
-            fetchSettings();
-        }
-    } catch(e) {
-        console.error("Failed to update settings", e);
+        setSettings(result); // Sync with server response
+        toast({ title: "Settings saved", description: "Your store settings have been updated." });
+    } catch(e: any) {
+        toast({
+            variant: "destructive",
+            title: "Failed to save settings",
+            description: e.message,
+        });
         fetchSettings(); // Revert on error
     }
   };

@@ -49,28 +49,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password?: string) => {
     const storeName = params.store_name as string;
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, storeName }),
-      });
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, storeName }),
+    });
 
-      if (res.ok) {
-        const userData = await res.json();
-        setUser(userData);
-        setIsAuthenticated(true);
-        router.push(`/${storeName}/admin`);
-        return { success: true };
-      } else {
-        const errorData = await res.json();
-        setUser(null);
-        setIsAuthenticated(false);
-        return { success: false, message: errorData.message || 'Invalid credentials' };
-      }
-    } catch (error: any) {
-      console.error('Login failed', error);
-      return { success: false, message: error.message || 'A network error occurred.' };
+    if (res.ok) {
+      const userData = await res.json();
+      setUser(userData);
+      setIsAuthenticated(true);
+      router.push(`/${storeName}/admin`);
+      return { success: true };
+    } else {
+      const errorData = await res.json().catch(() => ({ message: 'An unknown error occurred' }));
+      setUser(null);
+      setIsAuthenticated(false);
+      // Let the caller handle UI, but throw error to be caught for toasts
+      throw new Error(errorData.message || 'Invalid credentials');
     }
   };
 
@@ -80,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch (error) {
       console.error('Logout failed', error);
+      // We still want to log the user out on the client-side even if server call fails
     } finally {
       setUser(null);
       setIsAuthenticated(false);

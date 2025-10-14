@@ -21,6 +21,7 @@ import { useTranslation } from '@/contexts/language-context';
 import { useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
@@ -30,6 +31,7 @@ const formSchema = z.object({
 export default function AdminLoginPage() {
   const { login } = useAuth();
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
   
   const form = useForm<z.infer<typeof formSchema>>({
@@ -42,9 +44,25 @@ export default function AdminLoginPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setError(null);
-    const result = await login(values.email, values.password);
-    if (!result.success) {
-      setError(result.message || 'Login failed. Please check your credentials.');
+    try {
+      const result = await login(values.email, values.password);
+      if (!result.success) {
+        const errorMessage = result.message || 'Login failed. Please check your credentials.';
+        setError(errorMessage);
+        toast({
+            variant: 'destructive',
+            title: 'Login Failed',
+            description: errorMessage,
+        });
+      }
+    } catch (e: any) {
+        const errorMessage = e.message || 'An unexpected error occurred during login.';
+        setError(errorMessage);
+        toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: errorMessage,
+        });
     }
   }
 
