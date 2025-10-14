@@ -49,25 +49,33 @@ async function getSettings(storeName: string): Promise<StoreSettings> {
     try {
         const res = await fetch(`/api/settings?store=${storeName}`);
         if (!res.ok) {
-            return defaultSettings;
+            const errorData = await res.json().catch(() => ({ message: 'Failed to fetch settings' }));
+            throw new Error(errorData.message);
         }
         return res.json();
-    } catch (e) {
+    } catch (e: any) {
+        console.error('getSettings error:', e.message);
         return defaultSettings;
     }
 }
 
-async function saveSettings(settings: StoreSettings, storeId: string): Promise<StoreSettings | null> {
+async function saveSettings(settings: StoreSettings, storeId: string): Promise<StoreSettings> {
     const payload = { ...settings, storeId };
-    const res = await fetch(`/api/settings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-    });
-    if (!res.ok) {
-        return null;
+    try {
+        const res = await fetch(`/api/settings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+            const errorData = await res.json().catch(() => ({ message: 'Failed to save settings' }));
+            throw new Error(errorData.message);
+        }
+        return res.json();
+    } catch (e: any) {
+        console.error('saveSettings error:', e.message);
+        throw new Error(`Network error: ${e.message}`);
     }
-    return res.json();
 }
 
 
@@ -79,7 +87,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   
   const fetchSettings = useCallback(async () => {
-    if (!storeName) return;
+    if (!storeName) {
+        setIsLoading(false);
+        return;
+    };
     setIsLoading(true);
     const fetchedSettings = await getSettings(storeName);
     setSettings(fetchedSettings);
@@ -95,12 +106,17 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     if (!user?.storeId) return;
     const updated = { ...settings, ...newSettings };
     setSettings(updated); // Optimistic update
-    const result = await saveSettings(updated, user.storeId);
-    if (result) {
-        setSettings(result); // Sync with server response
-    } else {
-        // Handle error, maybe revert
-        fetchSettings();
+    try {
+        const result = await saveSettings(updated, user.storeId);
+        if (result) {
+            setSettings(result); // Sync with server response
+        } else {
+            // Handle error, maybe revert
+            fetchSettings();
+        }
+    } catch(e) {
+        console.error("Failed to update settings", e);
+        fetchSettings(); // Revert on error
     }
   };
 

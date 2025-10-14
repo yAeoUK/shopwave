@@ -4,78 +4,105 @@ import { slugify } from './utils';
 
 const API_URL = process.env.ROOT_URL || '';
 
+async function handleResponse(res: Response) {
+    if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ message: 'An unknown error occurred.' }));
+        throw new Error(errorData.message || `Request failed with status ${res.status}`);
+    }
+    return res.json();
+}
+
 export async function getAllCategories(storeName?: string): Promise<Category[]> {
   if (!storeName) return [];
-  const res = await fetch(`${API_URL}/api/categories?store=${slugify(storeName)}`);
-  if (!res.ok) {
-    console.error('Failed to fetch categories');
+  try {
+    const res = await fetch(`${API_URL}/api/categories?store=${slugify(storeName)}`);
+    return await handleResponse(res);
+  } catch (e: any) {
+    console.error('Failed to fetch categories:', e.message);
     return [];
   }
-  return res.json();
 }
 
 export async function addCategory(name: string, storeId: string): Promise<Category> {
-    const res = await fetch(`${API_URL}/api/categories`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, storeId }),
-    });
-    if (!res.ok) {
-        throw new Error('Failed to add category');
+    try {
+        const res = await fetch(`${API_URL}/api/categories`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, storeId }),
+        });
+        return await handleResponse(res);
+    } catch (e: any) {
+        console.error('Failed to add category:', e.message);
+        throw new Error(`Network error: ${e.message}`);
     }
-    return res.json();
 }
 
-export async function updateCategory(id: string, name: string, storeId: string): Promise<Category | null> {
-    const res = await fetch(`${API_URL}/api/categories/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, storeId }),
-    });
-    if (!res.ok) {
-        return null;
+export async function updateCategory(id: string, name: string, storeId: string): Promise<Category> {
+    try {
+        const res = await fetch(`${API_URL}/api/categories/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, storeId }),
+        });
+        return await handleResponse(res);
+    } catch (e: any) {
+        console.error('Failed to update category:', e.message);
+        throw new Error(`Network error: ${e.message}`);
     }
-    return res.json();
 }
 
-export async function deleteCategory(id: string, storeId: string): Promise<boolean> {
-    const res = await fetch(`${API_URL}/api/categories/${id}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ storeId }),
-    });
-    return res.ok;
-}
-
-export async function addSubcategory(categoryId: string, name: string, storeId: string): Promise<Category | null> {
-    const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, storeId }),
-    });
-    if (!res.ok) {
-        return null;
+export async function deleteCategory(id: string, storeId: string): Promise<any> {
+    try {
+        const res = await fetch(`${APIURL}/api/categories/${id}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ storeId }),
+        });
+        return await handleResponse(res);
+    } catch (e: any) {
+        console.error('Failed to delete category:', e.message);
+        throw new Error(`Network error: ${e.message}`);
     }
-    return res.json();
 }
 
-export async function updateSubcategory(categoryId: string, subcategoryId: string, name: string, storeId: string): Promise<Category | null> {
-    const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories/${subcategoryId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, storeId }),
-    });
-    if (!res.ok) {
-        return null;
+export async function addSubcategory(categoryId: string, name: string, storeId: string): Promise<Category> {
+    try {
+        const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, storeId }),
+        });
+        return await handleResponse(res);
+    } catch (e: any) {
+        console.error('Failed to add subcategory:', e.message);
+        throw new Error(`Network error: ${e.message}`);
     }
-    return res.json();
 }
 
-export async function deleteSubcategory(categoryId: string, subcategoryId: string, storeId: string): Promise<boolean> {
-    const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories/${subcategoryId}`, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ storeId }),
-    });
-    return res.ok;
+export async function updateSubcategory(categoryId: string, subcategoryId: string, name: string, storeId: string): Promise<Category> {
+    try {
+        const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories/${subcategoryId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, storeId }),
+        });
+        return await handleResponse(res);
+    } catch (e: any) {
+        console.error('Failed to update subcategory:', e.message);
+        throw new Error(`Network error: ${e.message}`);
+    }
+}
+
+export async function deleteSubcategory(categoryId: string, subcategoryId: string, storeId: string): Promise<any> {
+    try {
+        const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories/${subcategoryId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ storeId }),
+        });
+        return await handleResponse(res);
+    } catch (e: any) {
+        console.error('Failed to delete subcategory:', e.message);
+        throw new Error(`Network error: ${e.message}`);
+    }
 }

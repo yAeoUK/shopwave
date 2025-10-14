@@ -68,9 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsAuthenticated(false);
         return { success: false, message: errorData.message || 'Invalid credentials' };
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Login failed', error);
-      return { success: false, message: 'An unexpected error occurred.' };
+      return { success: false, message: error.message || 'A network error occurred.' };
     }
   };
 
