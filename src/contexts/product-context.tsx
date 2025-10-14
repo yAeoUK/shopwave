@@ -7,6 +7,7 @@ import { createContext, useContext, useState, useEffect, ReactNode, useCallback 
 import { useParams } from 'next/navigation';
 import { useAuth } from './auth-context';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from './language-context';
 
 interface ProductContextType {
   products: Product[];
@@ -25,12 +26,13 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const storeName = params.store_name as string;
+  const { locale } = useLanguage();
 
   const fetchProducts = useCallback(async () => {
     if (!storeName) return;
     setIsLoading(true);
     try {
-        const fetchedProducts = await getProducts({ store: storeName });
+        const fetchedProducts = await getProducts({ store: storeName }, locale);
         setProducts(fetchedProducts);
     } catch(e: any) {
         toast({
@@ -41,7 +43,7 @@ export function ProductProvider({ children }: { children: ReactNode }) {
     } finally {
         setIsLoading(false);
     }
-  }, [storeName, toast]);
+  }, [storeName, toast, locale]);
 
   useEffect(() => {
     fetchProducts();
@@ -53,7 +55,7 @@ export function ProductProvider({ children }: { children: ReactNode }) {
         return;
     };
     try {
-        await apiAddProduct({ ...productData, storeId: user.storeId });
+        await apiAddProduct({ ...productData, storeId: user.storeId }, locale);
         await fetchProducts();
         toast({ title: "Product added", description: `"${productData.name}" has been successfully created.` });
     } catch (e: any) {
@@ -73,7 +75,7 @@ export function ProductProvider({ children }: { children: ReactNode }) {
     const product = products.find(p => p.id === id);
     if(product) {
         try {
-            await apiUpdateProduct(id, { ...product, ...updates, storeId: user.storeId });
+            await apiUpdateProduct(id, { ...product, ...updates, storeId: user.storeId }, locale);
             await fetchProducts();
             toast({ title: "Product updated", description: `"${product.name}" has been successfully updated.` });
         } catch (e: any) {
@@ -88,7 +90,7 @@ export function ProductProvider({ children }: { children: ReactNode }) {
 
   const deleteProduct = async (id: string) => {
     try {
-        await apiDeleteProduct(id);
+        await apiDeleteProduct(id, locale);
         await fetchProducts();
         toast({ title: "Product deleted", description: "The product has been successfully deleted." });
     } catch (e: any) {

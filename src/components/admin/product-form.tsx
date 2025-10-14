@@ -37,8 +37,9 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getAllCategories } from '@/lib/categories';
 import { ChangeEvent } from 'react';
-import { useTranslation } from '@/contexts/language-context';
+import { useTranslation, useLanguage } from '@/contexts/language-context';
 import { Switch } from '../ui/switch';
+import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Product name must be at least 3 characters.' }),
@@ -62,6 +63,8 @@ interface ProductFormProps {
 export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
   const { addProduct, updateProduct } = useProducts();
   const { t } = useTranslation();
+  const { locale } = useLanguage();
+  const { toast } = useToast();
   const isEditing = !!product;
   
   const [categories, setCategories] = React.useState<Category[]>([]);
@@ -69,13 +72,21 @@ export function ProductForm({ product, isOpen, onClose }: ProductFormProps) {
 
   React.useEffect(() => {
     async function fetchCategories() {
-      const allCategories = await getAllCategories();
-      setCategories(allCategories);
+      try {
+        const allCategories = await getAllCategories(undefined, locale);
+        setCategories(allCategories);
+      } catch (e: any) {
+          toast({
+              variant: 'destructive',
+              title: 'Failed to load categories',
+              description: e.message
+          })
+      }
     }
     if (isOpen) {
         fetchCategories();
     }
-  }, [isOpen]);
+  }, [isOpen, locale, toast]);
 
   const subcategories = React.useMemo(() => {
     const category = categories.find(c => c.name === selectedCategory);

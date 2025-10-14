@@ -7,7 +7,8 @@ import { getProducts } from '@/lib/products';
 import { Product } from '@/lib/types';
 import { useSearchParams, useParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { useTranslation } from '@/contexts/language-context';
+import { useTranslation, useLanguage } from '@/contexts/language-context';
+import { useToast } from '@/hooks/use-toast';
 
 function SearchResultsSkeleton() {
     return (
@@ -36,21 +37,31 @@ function SearchResults() {
   const params = useParams();
   const storeName = params.store_name as string;
   const { t } = useTranslation();
+  const { locale } = useLanguage();
+  const { toast } = useToast();
   const query = searchParams.get('q') || '';
 
   useEffect(() => {
     const fetchSearchedProducts = async () => {
         setIsLoading(true);
         if (query && storeName) {
-            const fetchedProducts = await getProducts({ store: storeName, query });
-            setProducts(fetchedProducts);
+            try {
+                const fetchedProducts = await getProducts({ store: storeName, query }, locale);
+                setProducts(fetchedProducts);
+            } catch(e: any) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Search Failed',
+                    description: e.message || 'Could not fetch search results.'
+                })
+            }
         } else {
             setProducts([]);
         }
         setIsLoading(false);
     };
     fetchSearchedProducts();
-  }, [query, storeName]);
+  }, [query, storeName, locale, toast]);
 
 
   if (isLoading) {

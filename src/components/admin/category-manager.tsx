@@ -36,6 +36,7 @@ import { useTranslation } from '@/contexts/language-context';
 import { useAuth } from '@/contexts/auth-context';
 import { useParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/language-context';
 
 export function CategoryManager() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -51,11 +52,12 @@ export function CategoryManager() {
   const params = useParams();
   const storeName = params.store_name as string;
   const { toast } = useToast();
+  const { locale } = useLanguage();
 
   const fetchCategories = async () => {
     if (!storeName) return;
     try {
-      const fetchedCategories = await getAllCategories(storeName);
+      const fetchedCategories = await getAllCategories(storeName, locale);
       setCategories(fetchedCategories);
     } catch (e: any) {
         toast({
@@ -68,12 +70,12 @@ export function CategoryManager() {
 
   useEffect(() => {
     fetchCategories();
-  }, [storeName]);
+  }, [storeName, locale]);
 
   const handleAddCategory = async () => {
     if (newCategoryName.trim() && user?.storeId) {
       try {
-        await addCategory(newCategoryName, user.storeId);
+        await addCategory(newCategoryName, user.storeId, locale);
         setNewCategoryName('');
         fetchCategories();
         toast({ title: "Category added", description: `"${newCategoryName}" has been created.` });
@@ -91,7 +93,7 @@ export function CategoryManager() {
     const subcategoryName = newSubcategoryNames[categoryId];
     if (subcategoryName && subcategoryName.trim() && user?.storeId) {
       try {
-        await addSubcategory(categoryId, subcategoryName, user.storeId);
+        await addSubcategory(categoryId, subcategoryName, user.storeId, locale);
         setNewSubcategoryNames({ ...newSubcategoryNames, [categoryId]: '' });
         fetchCategories();
         toast({ title: "Subcategory added", description: `"${subcategoryName}" has been created.` });
@@ -108,7 +110,7 @@ export function CategoryManager() {
   const handleUpdateCategory = async (categoryId: string) => {
     if (editingCategoryName.trim() && user?.storeId) {
       try {
-        await updateCategory(categoryId, editingCategoryName, user.storeId);
+        await updateCategory(categoryId, editingCategoryName, user.storeId, locale);
         setEditingCategoryId(null);
         setEditingCategoryName('');
         fetchCategories();
@@ -126,7 +128,7 @@ export function CategoryManager() {
   const handleUpdateSubcategory = async (categoryId: string, subcategoryId: string) => {
       if (editingSubcategoryName.trim() && user?.storeId) {
         try {
-          await updateSubcategory(categoryId, subcategoryId, editingSubcategoryName, user.storeId);
+          await updateSubcategory(categoryId, subcategoryId, editingSubcategoryName, user.storeId, locale);
           setEditingSubcategoryId(null);
           setEditingSubcategoryName('');
           fetchCategories();
@@ -157,9 +159,9 @@ export function CategoryManager() {
     if (deleteTarget && user?.storeId) {
       try {
         if (deleteTarget.type === 'category') {
-          await deleteCategory(deleteTarget.id, user.storeId);
+          await deleteCategory(deleteTarget.id, user.storeId, locale);
         } else if (deleteTarget.type === 'subcategory' && deleteTarget.parentId) {
-          await deleteSubcategory(deleteTarget.parentId, deleteTarget.id, user.storeId);
+          await deleteSubcategory(deleteTarget.parentId, deleteTarget.id, user.storeId, locale);
         }
         fetchCategories();
         setDeleteTarget(null);

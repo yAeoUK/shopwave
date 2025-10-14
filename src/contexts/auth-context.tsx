@@ -4,6 +4,7 @@
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
 import { useRouter, useParams, usePathname } from 'next/navigation';
+import { useLanguage } from './language-context';
 
 interface AuthContextType {
   user: User | null;
@@ -22,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const params = useParams();
   const pathname = usePathname();
+  const { locale } = useLanguage();
 
   const fetchUser = useCallback(async () => {
     try {
@@ -51,7 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const storeName = params.store_name as string;
     const res = await fetch('/api/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept-Language': locale,
+      },
       body: JSON.stringify({ email, password, storeName }),
     });
 
@@ -65,7 +70,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const errorData = await res.json().catch(() => ({ message: 'An unknown error occurred' }));
       setUser(null);
       setIsAuthenticated(false);
-      // Let the caller handle UI, but throw error to be caught for toasts
       throw new Error(errorData.message || 'Invalid credentials');
     }
   };
@@ -73,10 +77,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = async () => {
     const storeName = params.store_name as string;
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await fetch('/api/auth/logout', { 
+          method: 'POST',
+          headers: {
+            'Accept-Language': locale,
+          }
+      });
     } catch (error) {
       console.error('Logout failed', error);
-      // We still want to log the user out on the client-side even if server call fails
     } finally {
       setUser(null);
       setIsAuthenticated(false);
@@ -89,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    if (isLoading) return; // Don't redirect while checking auth state
+    if (isLoading) return; 
     
     const storeName = params.store_name as string;
     if (!storeName) return;

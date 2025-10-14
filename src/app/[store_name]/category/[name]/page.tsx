@@ -7,7 +7,8 @@ import { getProducts } from '@/lib/products';
 import { Product } from '@/lib/types';
 import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useMemo, useEffect, useState } from 'react';
-import { useTranslation } from '@/contexts/language-context';
+import { useTranslation, useLanguage } from '@/contexts/language-context';
+import { useToast } from '@/hooks/use-toast';
 
 function CategoryProductGridSkeleton() {
   return (
@@ -35,6 +36,8 @@ function CategoryProductGrid() {
   const params = useParams();
   const searchParams = useSearchParams();
   const { t } = useTranslation();
+  const { locale } = useLanguage();
+  const { toast } = useToast();
   const subcategory = searchParams.get('subcategory');
   const storeName = params.store_name as string;
 
@@ -47,19 +50,28 @@ function CategoryProductGrid() {
     const fetchCategoryProducts = async () => {
         setIsLoading(true);
         if (!storeName) return;
-        const fetchedProducts = await getProducts({
-            store: storeName,
-            category: categoryName,
-            subcategory: subcategory || undefined,
-        });
-        setProducts(fetchedProducts);
-        setIsLoading(false);
+        try {
+            const fetchedProducts = await getProducts({
+                store: storeName,
+                category: categoryName,
+                subcategory: subcategory || undefined,
+            }, locale);
+            setProducts(fetchedProducts);
+        } catch(e: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Failed to load products',
+                description: e.message || "There was a problem with the network."
+            })
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     if(categoryName) {
         fetchCategoryProducts();
     }
-  }, [categoryName, subcategory, storeName]);
+  }, [categoryName, subcategory, storeName, locale, toast]);
 
 
   if (isLoading) {

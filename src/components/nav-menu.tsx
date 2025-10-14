@@ -25,9 +25,10 @@ import { ScrollArea } from './ui/scroll-area';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { useParams } from 'next/navigation';
-import { useTranslation } from '@/contexts/language-context';
+import { useTranslation, useLanguage } from '@/contexts/language-context';
 import { getAllCategories } from '@/lib/categories';
 import type { Category as CategoryType } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 
 export function NavMenu() {
@@ -36,18 +37,28 @@ export function NavMenu() {
   const isMobile = useIsMobile();
   const params = useParams();
   const { t } = useTranslation();
+  const { locale } = useLanguage();
+  const { toast } = useToast();
   const storeName = params.store_name as string;
   const [categories, setCategories] = useState<CategoryType[]>([]);
 
   useEffect(() => {
     async function fetchCategories() {
         if(storeName) {
-            const fetchedCategories = await getAllCategories(storeName);
-            setCategories(fetchedCategories);
+            try {
+                const fetchedCategories = await getAllCategories(storeName, locale);
+                setCategories(fetchedCategories);
+            } catch(e: any) {
+                toast({
+                    variant: 'destructive',
+                    title: 'Failed to load categories',
+                    description: e.message
+                })
+            }
         }
     }
     fetchCategories();
-  }, [storeName]);
+  }, [storeName, locale, toast]);
 
 
   const featuredProducts = useMemo(() => {

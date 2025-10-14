@@ -12,22 +12,27 @@ async function handleResponse(res: Response) {
     return res.json();
 }
 
-export async function getAllCategories(storeName?: string): Promise<Category[]> {
+export async function getAllCategories(storeName?: string, locale: string = 'en'): Promise<Category[]> {
   if (!storeName) return [];
   try {
-    const res = await fetch(`${API_URL}/api/categories?store=${slugify(storeName)}`);
+    const res = await fetch(`${API_URL}/api/categories?store=${slugify(storeName)}`, {
+        headers: { 'Accept-Language': locale }
+    });
     return await handleResponse(res);
   } catch (e: any) {
     console.error('Failed to fetch categories:', e.message);
-    return [];
+    throw new Error(`Network error: ${e.message}`);
   }
 }
 
-export async function addCategory(name: string, storeId: string): Promise<Category> {
+export async function addCategory(name: string, storeId: string, locale: string): Promise<Category> {
     try {
         const res = await fetch(`${API_URL}/api/categories`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept-Language': locale
+            },
             body: JSON.stringify({ name, storeId }),
         });
         return await handleResponse(res);
@@ -37,11 +42,14 @@ export async function addCategory(name: string, storeId: string): Promise<Catego
     }
 }
 
-export async function updateCategory(id: string, name: string, storeId: string): Promise<Category> {
+export async function updateCategory(id: string, name: string, storeId: string, locale: string): Promise<Category> {
     try {
         const res = await fetch(`${API_URL}/api/categories/${id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept-Language': locale
+            },
             body: JSON.stringify({ name, storeId }),
         });
         return await handleResponse(res);
@@ -51,11 +59,14 @@ export async function updateCategory(id: string, name: string, storeId: string):
     }
 }
 
-export async function deleteCategory(id: string, storeId: string): Promise<any> {
+export async function deleteCategory(id: string, storeId: string, locale: string): Promise<any> {
     try {
-        const res = await fetch(`${APIURL}/api/categories/${id}`, {
+        const res = await fetch(`${API_URL}/api/categories/${id}`, {
             method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept-Language': locale
+            },
             body: JSON.stringify({ storeId }),
         });
         return await handleResponse(res);
@@ -65,11 +76,14 @@ export async function deleteCategory(id: string, storeId: string): Promise<any> 
     }
 }
 
-export async function addSubcategory(categoryId: string, name: string, storeId: string): Promise<Category> {
+export async function addSubcategory(categoryId: string, name: string, storeId: string, locale: string): Promise<Category> {
     try {
         const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept-Language': locale
+            },
             body: JSON.stringify({ name, storeId }),
         });
         return await handleResponse(res);
@@ -79,11 +93,14 @@ export async function addSubcategory(categoryId: string, name: string, storeId: 
     }
 }
 
-export async function updateSubcategory(categoryId: string, subcategoryId: string, name: string, storeId: string): Promise<Category> {
+export async function updateSubcategory(categoryId: string, subcategoryId: string, name: string, storeId: string, locale: string): Promise<Category> {
     try {
         const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories/${subcategoryId}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept-Language': locale
+            },
             body: JSON.stringify({ name, storeId }),
         });
         return await handleResponse(res);
@@ -93,11 +110,14 @@ export async function updateSubcategory(categoryId: string, subcategoryId: strin
     }
 }
 
-export async function deleteSubcategory(categoryId: string, subcategoryId: string, storeId: string): Promise<any> {
+export async function deleteSubcategory(categoryId: string, subcategoryId: string, storeId: string, locale: string): Promise<any> {
     try {
         const res = await fetch(`${API_URL}/api/categories/${categoryId}/subcategories/${subcategoryId}`, {
             method: 'DELETE',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept-Language': locale
+            },
             body: JSON.stringify({ storeId }),
         });
         return await handleResponse(res);

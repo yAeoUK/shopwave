@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useCart } from '@/contexts/cart-context';
@@ -12,7 +13,8 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { useTranslation } from '@/contexts/language-context';
+import { useTranslation, useLanguage } from '@/contexts/language-context';
+import { useToast } from '@/hooks/use-toast';
 
 function ProductDetailSkeleton() {
     return (
@@ -43,6 +45,8 @@ function ProductDetailSkeleton() {
 export default function ProductDetailPage() {
   const { slug, store_name } = useParams<{ slug: string, store_name: string }>();
   const { t } = useTranslation();
+  const { locale } = useLanguage();
+  const { toast } = useToast();
   const id = slug?.split('-').pop();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,14 +57,24 @@ export default function ProductDetailPage() {
     if (id) {
       const fetchProduct = async () => {
         setLoading(true);
-        const fetchedProduct = await getProductById(id);
-        setProduct(fetchedProduct || null);
-        setSelectedImage(0);
-        setLoading(false);
+        try {
+            const fetchedProduct = await getProductById(id, locale);
+            setProduct(fetchedProduct || null);
+            setSelectedImage(0);
+        } catch (e: any) {
+            toast({
+                variant: 'destructive',
+                title: t('store.product_not_found'),
+                description: e.message
+            });
+            setProduct(null);
+        } finally {
+            setLoading(false);
+        }
       };
       fetchProduct();
     }
-  }, [id]);
+  }, [id, locale, toast, t]);
 
   if (loading) {
     return <ProductDetailSkeleton />;

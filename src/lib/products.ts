@@ -19,7 +19,7 @@ type GetProductsFilters = {
     subcategory?: string;
 };
 
-export async function getProducts(filters?: GetProductsFilters): Promise<Product[]> {
+export async function getProducts(filters?: GetProductsFilters, locale: string = 'en'): Promise<Product[]> {
     if (!filters?.store) return [];
     const url = new URL(`${API_URL}/api/products`);
     
@@ -29,29 +29,36 @@ export async function getProducts(filters?: GetProductsFilters): Promise<Product
     if (filters.subcategory) url.searchParams.append('subcategory', filters.subcategory);
 
     try {
-        const res = await fetch(url.toString());
+        const res = await fetch(url.toString(), {
+            headers: { 'Accept-Language': locale }
+        });
         return await handleResponse(res);
     } catch (e: any) {
         console.error("Failed to fetch products:", e.message);
-        return [];
+        throw new Error(`Network error: ${e.message}`);
     }
 }
 
-export async function getProductById(id: string): Promise<Product | undefined> {
+export async function getProductById(id: string, locale: string = 'en'): Promise<Product | undefined> {
     try {
-        const res = await fetch(`${API_URL}/api/products/${id}`);
+        const res = await fetch(`${API_URL}/api/products/${id}`, {
+            headers: { 'Accept-Language': locale }
+        });
         return await handleResponse(res);
     } catch (e: any) {
         console.error(`Failed to fetch product ${id}:`, e.message);
-        return undefined;
+        throw new Error(`Network error: ${e.message}`);
     }
 }
 
-export async function addProduct(product: Omit<Product, 'id'> & { storeId: string }): Promise<Product> {
+export async function addProduct(product: Omit<Product, 'id'> & { storeId: string }, locale: string): Promise<Product> {
     try {
         const res = await fetch(`${API_URL}/api/products`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept-Language': locale
+            },
             body: JSON.stringify(product),
         });
         return await handleResponse(res);
@@ -61,11 +68,14 @@ export async function addProduct(product: Omit<Product, 'id'> & { storeId: strin
     }
 }
 
-export async function updateProduct(id: string, updates: Partial<Product> & { storeId: string }): Promise<Product> {
+export async function updateProduct(id: string, updates: Partial<Product> & { storeId: string }, locale: string): Promise<Product> {
     try {
         const res = await fetch(`${API_URL}/api/products/${id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept-Language': locale
+            },
             body: JSON.stringify(updates),
         });
         return await handleResponse(res);
@@ -75,10 +85,11 @@ export async function updateProduct(id: string, updates: Partial<Product> & { st
     }
 }
 
-export async function deleteProduct(id: string): Promise<any> {
+export async function deleteProduct(id: string, locale: string): Promise<any> {
     try {
         const res = await fetch(`${API_URL}/api/products/${id}`, {
             method: 'DELETE',
+            headers: { 'Accept-Language': locale }
         });
         return await handleResponse(res);
     } catch (e: any) {
