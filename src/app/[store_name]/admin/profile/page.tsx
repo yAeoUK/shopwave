@@ -17,7 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { useTranslation } from '@/contexts/language-context';
+import { useTranslation, useLanguage } from '@/contexts/language-context';
 
 const profileFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -33,10 +33,27 @@ const passwordFormSchema = z.object({
     path: ['confirmPassword'],
 });
 
+async function changePassword(userId: string, data: z.infer<typeof passwordFormSchema>, locale: string) {
+    const res = await fetch(`/api/users/${userId}/password`, {
+        method: 'PUT',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Accept-Language': locale,
+        },
+        body: JSON.stringify(data)
+    });
+
+    if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ message: 'Failed to change password' }));
+        throw new Error(errorData.message);
+    }
+    return res.json();
+}
+
 export default function AdminProfilePage() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t, locale } = useLanguage();
 
   const profileForm = useForm<z.infer<typeof profileFormSchema>>({
     resolver: zodResolver(profileFormSchema),
@@ -56,22 +73,29 @@ export default function AdminProfilePage() {
   });
 
   function onProfileSubmit(values: z.infer<typeof profileFormSchema>) {
-    if (user) {
-        // Mock update
-        toast({
-            title: t('admin.profile_updated'),
-            description: t('admin.profile_updated_desc'),
-        });
-    }
+    // This is a mock update for now. A real implementation would call an API.
+    toast({
+        title: t('admin.profile_updated'),
+        description: t('admin.profile_updated_desc'),
+    });
   }
 
-  function onPasswordSubmit(values: z.infer<typeof passwordFormSchema>) {
-    console.log("Password change submitted", values);
-    toast({
-        title: t('admin.password_updated'),
-        description: t('admin.password_updated_desc'),
-    });
-    passwordForm.reset();
+  async function onPasswordSubmit(values: z.infer<typeof passwordFormSchema>) {
+    if (!user) return;
+    try {
+        await changePassword(user.id, values, locale);
+        toast({
+            title: t('admin.password_updated'),
+            description: t('admin.password_updated_desc'),
+        });
+        passwordForm.reset();
+    } catch(e: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Error updating password',
+            description: e.message,
+        });
+    }
   }
 
   return (
@@ -165,7 +189,9 @@ export default function AdminProfilePage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit">{t('admin.change_password')}</Button>
+              <Button type="submit" disabled={passwordForm.formState.isSubmitting}>
+                {passwordForm.formState.isSubmitting ? 'Saving...' : t('admin.change_password')}
+              </Button>
             </form>
           </Form>
         </CardContent>

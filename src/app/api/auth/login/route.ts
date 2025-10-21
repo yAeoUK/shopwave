@@ -4,6 +4,7 @@ import { type User } from '@/lib/types';
 import { cookies } from 'next/headers';
 import prisma from '@/lib/db';
 import { slugify } from '@/lib/utils';
+import bcrypt from 'bcrypt';
 
 function encodeSession(user: User): string {
     const sessionData = JSON.stringify(user);
@@ -11,49 +12,54 @@ function encodeSession(user: User): string {
 }
 
 export async function POST(request: Request) {
-  const { email, password, storeName } = await request.json();
+  try {
+    const { email, password, storeName } = await request.json();
 
-  if (!storeName) {
-    return NextResponse.json({ message: 'Store name is required' }, { status: 400 });
-  }
-
-  const slugifiedStoreName = slugify(storeName);
-
-  const adminUser = await prisma.user.findFirst({
-    where: { 
-      email: email.toLowerCase(),
-      store: {
-        storeName: {
-          equals: slugifiedStoreName,
-          mode: 'insensitive'
-        }
-      }
-    },
-    include: {
-      store: true
+    if (!storeName) {
+      return NextResponse.json({ message: 'Store name is required' }, { status: 400 });
     }
-  });
 
-  if (adminUser && adminUser.password === password) { // In a real app, use bcrypt.compare
-    const sessionUser: User = {
-        id: adminUser.id,
-        name: adminUser.name,
-        email: adminUser.email,
-        isAdmin: adminUser.isAdmin,
-        storeId: adminUser.storeId
-    };
+    const slugifiedStoreName = slugify(storeName);
 
-    const sessionCookie = encodeSession(sessionUser);
-
-    cookies().set('session', sessionCookie, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24, // 1 day
-      path: '/',
+    const storeSettings = await prisma.storeSettings.findUnique({
+      where: { storeName: slugifiedStoreName }
     });
 
-    return NextResponse.json(sessionUser);
-  }
+    if (!storeSettings) {
+      return NextResponse.json({ message: 'Invalid store' }, { status: 401 });
+    }
 
-  return NextResponse.json({ message: 'Invalid email or password for this store' }, { status: 401 });
+    const adminUser = await prisma.user.findFirst({
+      where: { 
+        email: email.toLowerCase(),
+        storeSettingsId: storeSettings.id,
+      },
+    });
+
+    if (adminUser && await bcrypt.compare(password, adminUser.password)) {
+      const sessionUser: User = {
+          id: adminUser.id,
+          name: adminUser.name,
+          email: adminUser.email,
+          isAdmin: adminUser.isAdmin,
+          storeId: adminUser.storeSettingsId
+      };
+
+      const sessionCookie = encodeSession(sessionUser);
+
+      cookies().set('session', sessionCookie, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 60 * 60 * 24, // 1 day
+        path: '/',
+      });
+
+      return NextResponse.json(sessionUser);
+    }
+
+    return NextResponse.json({ message: 'Invalid email or password for this store' }, { status: 401 });
+  } catch (error) {
+    console.error('Login error:', error);
+    return NextResponse.json({ message: 'An internal server error occurred' }, { status: 500 });
+  }
 }

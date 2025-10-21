@@ -1,17 +1,17 @@
 
 import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient()
 
 async function main() {
     console.log(`Start seeding ...`)
 
-    // Create a default store
-    const settings = await prisma.storeSettings.upsert({
-        where: { storeName: 'ShopWave' },
+    const storeSettings = await prisma.storeSettings.upsert({
+        where: { storeName: 'shopwave' },
         update: {},
         create: {
-            storeName: 'ShopWave',
+            storeName: 'shopwave',
             storeDescription: 'A taste of excellence, delivered to your door. Explore our menu and place your order.',
             storeIconUrl: '',
             contactEmail: 'contact@shopwave.com',
@@ -25,18 +25,20 @@ async function main() {
         }
     });
 
+    const hashedPassword = await bcrypt.hash('password', 10);
+
     // Create Admin User linked to the store
     await prisma.user.upsert({
         where: { email: 'admin@shopwave.com' },
         update: {
-            storeId: settings.id
+            storeSettingsId: storeSettings.id
         },
         create: {
             email: 'admin@shopwave.com',
             name: 'Admin User',
-            password: 'password', // In a real app, hash this!
+            password: hashedPassword,
             isAdmin: true,
-            storeId: settings.id,
+            storeSettingsId: storeSettings.id,
         },
     });
 
