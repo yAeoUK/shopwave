@@ -10,86 +10,34 @@ To get your development environment running, follow these steps:
     ```bash
     npm install
     ```
-
-2.  **Apply Database Migrations**: This project uses Prisma with a SQLite database for local development. The following command will create the database file and set up the tables based on the schema defined in `prisma/schema.prisma`.
-    ```bash
-    npx prisma migrate dev
-    ```
-
-3.  **Seed the Database**: To populate your new database with an initial admin user and store settings, run the seed script.
-    ```bash
-    npm run db:seed
-    ```
-
-4.  **Run the Development Server**: Now you can start the application.
+2.  **Run the Development Server**: Now you can start the application.
     ```bash
     npm run dev
     ```
 
 Your storefront will be available at `http://localhost:9002/shopwave`, and the admin panel will be at `http://localhost:9002/shopwave/admin`.
 
-## Database
-
-This project uses Prisma with a SQLite database for local development. The database file is located at `prisma/dev.db`.
-
-### Modifying the Database Schema
-
-If you want to add or change tables (models) or columns (fields) in the database, follow these steps:
-
-1.  **Edit the Schema File**: Open `prisma/schema.prisma` and make your desired changes. For example, you could add a new field to the `Product` model or create an entirely new model.
-
-2.  **Run a Database Migration**: After saving your schema changes, run the following command in your terminal. This command will create a new SQL migration file that records your schema changes and apply it to your database.
-
-    ```bash
-    npx prisma migrate dev --name your-migration-name
-    ```
-
-    Replace `your-migration-name` with a descriptive name for your changes (e.g., `add-product-stock-field`).
-
-3.  **Prisma Client is Updated**: The `prisma migrate dev` command also automatically runs `prisma generate`, which updates the Prisma Client (`@prisma/client`) to include your new models and fields. You can now use them in your API routes and backend code.
-
-That's it! Your database and your type-safe client are now in sync with your new schema.
+**Note:** The backend has been decoupled. This starter now serves as a frontend application that needs to be connected to a separate backend API (e.g., one built with Laravel) as specified in `backend_migration_specs.md`.
 
 ## Deploying to Production
 
-When you're ready to deploy your application to a production environment, you must switch from the local SQLite database to a managed cloud database provider. Using SQLite in production is not recommended as it can lead to data loss and performance issues.
+When you're ready to deploy your application to a production environment, you will deploy the Next.js frontend and your Laravel backend separately.
 
-Follow these steps to configure your project for production:
+### Frontend Deployment (Next.js)
 
-1.  **Set Up a Cloud Database**:
-    *   Choose a cloud database provider that is supported by Prisma (e.g., PostgreSQL or MySQL). Popular options include Supabase, Neon, PlanetScale, or AWS RDS.
-    *   Create a new database instance on your chosen platform.
-    *   You will receive a **Database Connection URL** (often called `DATABASE_URL`). This URL contains the credentials to connect to your database.
+This Next.js application is a standard Node.js application. It can be deployed to any hosting provider that supports Node.js.
 
-2.  **Configure Prisma for a Production Database**:
-    *   Open `prisma/schema.prisma`.
-    *   Change the `datasource` block from `sqlite` to your chosen provider (`postgresql` or `mysql`).
+1.  **Choose a Hosting Provider**:
+    *   Popular choices include Vercel (recommended for Next.js), Firebase App Hosting, Netlify, or any other platform that supports Node.js.
 
-    For example, if you chose a PostgreSQL provider:
-    ```prisma
-    datasource db {
-      provider = "postgresql" // or "mysql"
-      url      = env("DATABASE_URL")
-    }
-    ```
+2.  **Set Environment Variables**:
+    *   On your hosting provider, you will need to set an environment variable to tell your frontend where your Laravel backend is located.
+        *   `NEXT_PUBLIC_API_URL`: The public URL of your deployed Laravel application (e.g., `https://api.yourdomain.com`).
 
-3.  **Set Environment Variables**:
-    *   On your hosting provider (like Firebase App Hosting, Vercel, or Netlify), set the following environment variables:
-        *   `DATABASE_URL`: The full connection URL you got from your cloud database provider.
-        *   `ROOT_URL`: The public URL of your deployed application (e.g., `https://your-app-name.web.app`).
+3.  **Build and Deploy**:
+    *   Connect your Git repository to your hosting provider.
+    *   The provider will automatically run the build command (`npm run build`) and deploy the application.
 
-4.  **Run Production Migrations**:
-    *   Before you deploy, or as part of your deployment process, you need to apply your database migrations to the production database. Run the following command:
-    ```bash
-    npx prisma migrate deploy
-    ```
-    This command applies all existing migration files to your production database without generating new ones.
+### Backend Deployment (Laravel)
 
-5.  **Build and Deploy**:
-    *   Run the production build command:
-    ```bash
-    npm run build
-    ```
-    *   Deploy the output to your hosting provider.
-
-After these steps, your application will be running in production mode, connected to a robust and persistent cloud database.
+Follow the standard deployment procedures for a Laravel application on your chosen hosting provider (e.g., Forge, Vapor, or a traditional server). Ensure it is publicly accessible via the URL you configured in the frontend's environment variables.
