@@ -31,14 +31,14 @@ async function main() {
     await prisma.user.upsert({
         where: { email: 'admin@shopwave.com' },
         update: {
-            storeSettingsId: storeSettings.id
+            storeId: storeSettings.id
         },
         create: {
             email: 'admin@shopwave.com',
             name: 'Admin User',
             password: hashedPassword,
             isAdmin: true,
-            storeSettingsId: storeSettings.id,
+            storeId: storeSettings.id,
         },
     });
 
