@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
 import { useCart } from '@/contexts/cart-context';
@@ -30,7 +29,7 @@ export function CartItemComponent({ item }: CartItemProps) {
   return (
     <div className="flex items-start gap-4 py-4">
       <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md">
-        <Image
+        <img
           src={firstImage?.url || 'https://placehold.co/96x96'}
           alt={product.name}
           fill

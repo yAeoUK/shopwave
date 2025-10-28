@@ -1,9 +1,7 @@
 
-'use client';
-
 import { CartDrawer } from './cart-drawer';
 import { Logo } from './logo';
-import { usePathname } from 'next/navigation';
+import { useLocation } from 'react-router-dom';
 import { NavMenu } from './nav-menu';
 import { AdminSidebar } from './admin/admin-sidebar';
 import { Button } from './ui/button';
@@ -20,7 +18,8 @@ import {
 import { useLanguage } from '@/contexts/language-context';
 
 export function Header() {
-  const pathname = usePathname();
+  const location = useLocation();
+  const pathname = location.pathname;
   const [mobileAdminNavOpen, setMobileAdminNavOpen] = useState(false);
   const { setLocale } = useLanguage();
 

@@ -1,6 +1,4 @@
 
-'use client';
-
 import { ProductCard } from '@/components/product-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProducts } from '@/contexts/product-context';
@@ -9,9 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { Product } from '@/lib/types';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import Link from 'next/link';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { useRouter, useParams } from 'next/navigation';
 import { useTranslation } from '@/contexts/language-context';
 
 function ProductGridSkeleton() {
@@ -61,7 +58,7 @@ function ProductGridSkeleton() {
 
 function ProductGrid() {
   const { products } = useProducts();
-  const router = useRouter();
+  const navigate = useNavigate();
   const params = useParams();
   const storeName = params.store_name as string;
   const { t } = useTranslation();
@@ -82,7 +79,7 @@ function ProductGrid() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const searchQuery = formData.get('search') as string;
-    router.push(`/${storeName}/search?q=${encodeURIComponent(searchQuery)}`);
+    navigate(`/${storeName}/search?q=${encodeURIComponent(searchQuery)}`);
   };
 
   return (
@@ -135,7 +132,7 @@ function ProductGrid() {
           {categories.map(category => (
                <div key={category} className="scroll-mt-32">
                   <h2 className="text-3xl font-bold tracking-tight text-foreground mb-6">
-                    <Link href={`/${storeName}/category/${encodeURIComponent(category)}`} className="hover:text-primary transition-colors">
+                    <Link to={`/${storeName}/category/${encodeURIComponent(category)}`} className="hover:text-primary transition-colors">
                         {category}
                     </Link>
                   </h2>

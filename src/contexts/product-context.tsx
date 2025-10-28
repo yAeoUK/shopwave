@@ -4,7 +4,7 @@
 import type { Product } from '@/lib/types';
 import { getProducts, addProduct as apiAddProduct, updateProduct as apiUpdateProduct, deleteProduct as apiDeleteProduct } from '@/lib/products';
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams } from 'react-router-dom';
 import { useAuth } from './auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from './language-context';

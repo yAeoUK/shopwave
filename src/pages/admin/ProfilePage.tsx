@@ -1,6 +1,4 @@
 
-'use client';
-
 import { useAuth } from '@/contexts/auth-context';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';

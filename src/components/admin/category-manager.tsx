@@ -34,7 +34,7 @@ import {
 import type { Category } from '@/lib/types';
 import { useTranslation } from '@/contexts/language-context';
 import { useAuth } from '@/contexts/auth-context';
-import { useParams } from 'next/navigation';
+import { useParams } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/language-context';
 

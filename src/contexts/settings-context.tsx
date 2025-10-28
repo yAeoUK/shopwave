@@ -2,7 +2,7 @@
 'use client';
 
 import { createContext, useContext, ReactNode, useState, useEffect, useCallback } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams } from 'react-router-dom';
 import { useAuth } from './auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguage } from './language-context';

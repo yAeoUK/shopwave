@@ -1,11 +1,9 @@
 
-'use client';
-
 import { ProductCard } from '@/components/product-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getProducts } from '@/lib/products';
 import { Product } from '@/lib/types';
-import { useSearchParams, useParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'react-router-dom';
 import { Suspense, useEffect, useState } from 'react';
 import { useTranslation, useLanguage } from '@/contexts/language-context';
 import { useToast } from '@/hooks/use-toast';
@@ -33,7 +31,7 @@ function SearchResultsSkeleton() {
 function SearchResults() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const searchParams = useSearchParams();
+  const [searchParams] = useSearchParams();
   const params = useParams();
   const storeName = params.store_name as string;
   const { t } = useTranslation();

@@ -1,6 +1,4 @@
 
-'use client';
-
 import { useCart } from '@/contexts/cart-context';
 import { getProductById } from '@/lib/products';
 import { Product } from '@/lib/types';
@@ -8,10 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ShoppingCart } from 'lucide-react';
-import Image from 'next/image';
-import { useParams } from 'next/navigation';
+import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useTranslation, useLanguage } from '@/contexts/language-context';
 import { useToast } from '@/hooks/use-toast';
@@ -86,7 +83,7 @@ export default function ProductDetailPage() {
         <h1 className="text-3xl font-bold">{t('store.product_not_found')}</h1>
         <p className="text-muted-foreground mt-2">{t('store.product_not_found_desc')}</p>
         <Button asChild className='mt-6'>
-            <Link href={`/${store_name}`}>{t('store.go_to_homepage')}</Link>
+            <Link to={`/${store_name}`}>{t('store.go_to_homepage')}</Link>
         </Button>
       </div>
     );
@@ -99,13 +96,11 @@ export default function ProductDetailPage() {
       <div className="grid md:grid-cols-2 gap-8 lg:gap-16">
         <div>
             <div className="relative aspect-video overflow-hidden rounded-lg shadow-lg">
-                <Image
+                <img
                     src={currentImage.url}
                     alt={product.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
                     data-ai-hint={currentImage.hint}
-                    className="object-cover"
+                    className="object-cover w-full h-full"
                 />
             </div>
             {product.imageUrls.length > 1 && (
@@ -119,13 +114,11 @@ export default function ProductDetailPage() {
                                 selectedImage === index ? "ring-2 ring-primary ring-offset-2" : "hover:opacity-80"
                             )}
                         >
-                            <Image
+                            <img
                                 src={image.url}
                                 alt={`Thumbnail ${index + 1}`}
-                                fill
-                                sizes="20vw"
                                 data-ai-hint={image.hint}
-                                className="object-cover"
+                                className="object-cover w-full h-full"
                             />
                         </button>
                     ))}

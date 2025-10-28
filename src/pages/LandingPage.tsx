@@ -1,9 +1,7 @@
-'use client';
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Info, RefreshCw, ShoppingCart } from 'lucide-react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom'
 import { RequestDemoDialog } from '@/components/request-demo-dialog';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';

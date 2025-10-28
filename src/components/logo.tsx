@@ -2,16 +2,15 @@
 'use client';
 
 import { Waves } from 'lucide-react';
-import Link from 'next/link';
-import Image from 'next/image';
+import { Link } from 'react-router-dom'
 import { cn, slugify } from '@/lib/utils';
 import { useSettings } from '@/contexts/settings-context';
 import { ClientOnly } from './client-only';
-import { usePathname } from 'next/navigation';
+import { useLocation } from 'react-router-dom';
 
 function LogoContent({ className }: { className?: string }) {
   const { settings } = useSettings();
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
   const isHomePage = pathname === '/';
   
   const href = isHomePage ? '/' : `/${slugify(settings.storeName)}`;
@@ -28,7 +27,7 @@ function LogoContent({ className }: { className?: string }) {
       <div className="bg-primary text-primary-foreground p-1.5 rounded-md flex items-center justify-center w-9 h-9">
         {settings.storeIconUrl && !isHomePage ? (
             <div className='relative w-full h-full'>
-                <Image src={settings.storeIconUrl} alt={`${settings.storeName} icon`} fill className='object-contain' />
+            <img src={settings.storeIconUrl} alt={`${settings.storeName} icon`} fill className='object-contain' />
             </div>
         ) : (
             <Waves size={20} />

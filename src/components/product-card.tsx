@@ -1,14 +1,11 @@
-'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCart } from '@/contexts/cart-context';
 import type { Product } from '@/lib/types';
 import { ShoppingCart } from 'lucide-react';
 import { cn, slugify } from '@/lib/utils';
-import { useParams } from 'next/navigation';
+import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from '@/contexts/language-context';
 
 interface ProductCardProps {
@@ -34,16 +31,14 @@ export function ProductCard({ product, variant = 'default', className }: Product
 
   if (variant === 'compact') {
     return (
-      <Link href={productUrl} className="block group">
+      <Link to={productUrl} className="block group">
         <div className="flex items-start gap-4 p-2 rounded-lg hover:bg-card transition-colors">
           <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
-            <Image
+            <img
               src={firstImage?.url || 'https://placehold.co/80x80'}
               alt={product.name}
-              fill
-              sizes="80px"
               data-ai-hint={firstImage?.hint}
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
             />
           </div>
           <div className="flex-1">
@@ -66,22 +61,20 @@ export function ProductCard({ product, variant = 'default', className }: Product
   return (
     <Card className={cn("flex h-full flex-col overflow-hidden transition-all duration-300 hover:shadow-lg", className)}>
       <CardHeader className="p-0">
-        <Link href={productUrl} className="block">
+        <Link to={productUrl} className="block">
           <div className="relative aspect-video overflow-hidden">
-            <Image
+            <img
               src={firstImage?.url || 'https://placehold.co/600x400'}
               alt={product.name}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               data-ai-hint={firstImage?.hint}
-              className="object-cover transition-transform duration-300 hover:scale-105"
+              className="object-cover w-full h-full transition-transform duration-300 hover:scale-105"
             />
           </div>
         </Link>
       </CardHeader>
       <CardContent className="flex-1 p-4">
         <CardTitle className="text-lg">
-            <Link href={productUrl} className="hover:text-primary transition-colors">{product.name}</Link>
+            <Link to={productUrl} className="hover:text-primary transition-colors">{product.name}</Link>
         </CardTitle>
         <CardDescription className="mt-2 line-clamp-2 text-sm">{product.description}</CardDescription>
       </CardContent>

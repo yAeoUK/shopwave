@@ -4,13 +4,13 @@
 import { Logo } from "./logo";
 import { Mail, MapPin, Phone, Twitter, Facebook, Instagram, Linkedin } from 'lucide-react';
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useLocation } from "react-router-dom";
 import { ClientOnly } from "./client-only";
 import { useSettings } from "@/contexts/settings-context";
 import { useTranslation } from "@/contexts/language-context";
 
 function FooterContent() {
-  const pathname = usePathname();
+    const pathname = useLocation().pathname;
   const { settings } = useSettings();
   const { t } = useTranslation();
   const isHomePage = pathname === '/';

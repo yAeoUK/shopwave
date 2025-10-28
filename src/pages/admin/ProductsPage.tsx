@@ -1,6 +1,4 @@
 
-'use client';
-
 import { ProductTable } from "@/components/admin/product-table";
 import { useTranslation } from "@/contexts/language-context";
 

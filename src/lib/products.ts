@@ -2,7 +2,7 @@
 import type { Product } from './types';
 import { slugify } from './utils';
 
-const API_URL = process.env.ROOT_URL || '';
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 async function handleResponse(res: Response) {
     if (!res.ok) {

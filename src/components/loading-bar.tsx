@@ -1,10 +1,10 @@
 'use client';
 
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
 export function LoadingBar() {
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
 

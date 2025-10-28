@@ -1,6 +1,4 @@
 
-'use client';
-
 import { CategoryManager } from "@/components/admin/category-manager";
 import { useTranslation } from "@/contexts/language-context";
 

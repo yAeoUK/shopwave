@@ -1,11 +1,9 @@
 
-'use client';
-
 import { ProductCard } from '@/components/product-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getProducts } from '@/lib/products';
 import { Product } from '@/lib/types';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { Suspense, useMemo, useEffect, useState } from 'react';
 import { useTranslation, useLanguage } from '@/contexts/language-context';
 import { useToast } from '@/hooks/use-toast';
@@ -34,7 +32,7 @@ function CategoryProductGrid() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const params = useParams();
-  const searchParams = useSearchParams();
+  const [searchParams] = useSearchParams();
   const { t } = useTranslation();
   const { locale } = useLanguage();
   const { toast } = useToast();

@@ -14,8 +14,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/contexts/auth-context';
 import { LayoutDashboard, LogOut, User as UserIcon } from 'lucide-react';
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom';
 import { useTranslation } from '@/contexts/language-context';
 
 export function UserNav() {

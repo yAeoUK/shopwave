@@ -3,7 +3,7 @@
 
 import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
-import { useRouter, useParams, usePathname } from 'next/navigation';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useLanguage } from './language-context';
 
 interface AuthContextType {
@@ -20,9 +20,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
+  const router = useNavigate();
   const params = useParams();
-  const pathname = usePathname();
+  const pathname = useLocation().pathname;
   const { locale } = useLanguage();
 
   const fetchUser = useCallback(async () => {
@@ -64,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const userData = await res.json();
       setUser(userData);
       setIsAuthenticated(true);
-      router.push(`/${storeName}/admin`);
+      router(`/${storeName}/admin`);
       return { success: true };
     } else {
       const errorData = await res.json().catch(() => ({ message: 'An unknown error occurred' }));
@@ -89,9 +89,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setIsAuthenticated(false);
       if (storeName) {
-        router.push(`/${storeName}/admin/login`);
+        router(`/${storeName}/admin/login`);
       } else {
-        router.push('/');
+        router('/');
       }
     }
   };
@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isLoginPage = pathname === loginPath;
 
     if (!isAuthenticated && !isLoginPage && pathname.includes(`/${storeName}/admin`)) {
-      router.replace(loginPath);
+      router(loginPath, { replace: true });
     }
 
   }, [isAuthenticated, isLoading, router, pathname, params.store_name]);

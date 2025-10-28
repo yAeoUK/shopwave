@@ -1,6 +1,4 @@
 
-'use client';
-
 import { useTranslation } from "@/contexts/language-context";
 
 export default function AdminPage() {

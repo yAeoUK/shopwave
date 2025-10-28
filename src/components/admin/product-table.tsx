@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/table';
 import { useProducts } from '@/contexts/product-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import Image from 'next/image';
 import { Badge } from '../ui/badge';
 import { ProductTableActions } from './product-table-actions';
 import { Button } from '../ui/button';
@@ -103,7 +102,7 @@ export function ProductTable() {
                 products.map((product) => (
                   <TableRow key={product.id}>
                     <TableCell className="hidden sm:table-cell">
-                      <Image
+                      <img
                         alt={product.name}
                         className="aspect-square rounded-md object-cover"
                         height="64"

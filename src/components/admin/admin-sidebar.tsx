@@ -1,8 +1,5 @@
 
-'use client';
-
-import Link from 'next/link';
-import { usePathname, useParams } from 'next/navigation';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { Home, Package, Settings, Tags, User } from 'lucide-react';
 import { Logo } from '../logo';
 import { cn } from '@/lib/utils';
@@ -12,17 +9,18 @@ import { Separator } from '../ui/separator';
 import { useTranslation } from '@/contexts/language-context';
 
 export function AdminSidebar({ onLinkClick }: { onLinkClick?: () => void }) {
-  const pathname = usePathname();
+  const location = useLocation();
+  const pathname = location.pathname;
   const { user } = useAuth();
   const params = useParams();
   const storeName = params.store_name as string;
   const { t } = useTranslation();
 
   const navItems = [
-    { href: `/${storeName}/admin`, label: t('admin.dashboard'), icon: Home },
-    { href: `/${storeName}/admin/products`, label: t('admin.products'), icon: Package },
-    { href: `/${storeName}/admin/categories`, label: t('admin.categories'), icon: Tags },
-    { href: `/${storeName}/admin/settings`, label: t('admin.settings'), icon: Settings },
+    { to: `/${storeName}/admin`, label: t('admin.dashboard'), icon: Home },
+    { to: `/${storeName}/admin/products`, label: t('admin.products'), icon: Package },
+    { to: `/${storeName}/admin/categories`, label: t('admin.categories'), icon: Tags },
+    { to: `/${storeName}/admin/settings`, label: t('admin.settings'), icon: Settings },
   ];
 
   return (
@@ -33,11 +31,11 @@ export function AdminSidebar({ onLinkClick }: { onLinkClick?: () => void }) {
       <div className="flex-1 overflow-y-auto py-2">
         <nav className="grid items-start px-4 text-sm font-medium">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || (item.href !== `/${storeName}/admin` && pathname.startsWith(item.href));
+            const isActive = pathname === item.to || (item.to !== `/${storeName}/admin` && pathname.startsWith(item.to));
             return (
               <Link
-                key={item.href}
-                href={item.href}
+                key={item.to}
+                to={item.to}
                 className={cn(
                   'flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary',
                   isActive && 'bg-muted text-primary'
